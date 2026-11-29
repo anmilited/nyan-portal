@@ -1,0 +1,62 @@
+import {firebaseConfig} from './portal-config.js';
+const $=id=>document.getElementById(id);
+const show=(id,on)=>{$(id).hidden=!on;};
+const message=(id,text)=>{$(id).textContent=text;};
+const playerEmail=id=>'p'+id+'@players.nyan-portal.invalid';
+// 4桁IDが唯一の秘密である身内用の簡易ログイン。公開サービス向けの強度ではない。
+const playerPassword=id=>'NyanPortal!'+id;
+const idFromUser=u=>/^p([0-9]{4})@players\.nyan-portal\.invalid$/.exec(u?.email||'')?.[1];
+const randomId=()=>String(crypto.getRandomValues(new Uint16Array(1))[0]%10000).padStart(4,'0');
+let auth,adminAuth,db,adminDb,api,busy=false,adminRows=[],lastAttempt=0,adminBusy=false;
+const errText=e=>({
+ 'auth/invalid-credential':'IDまたはログイン情報を確認してね。',
+ 'auth/user-not-found':'そのIDは見つかりませんでした。',
+ 'auth/wrong-password':'ログイン情報が違います。',
+ 'auth/too-many-requests':'入力回数が多すぎます。時間をおいて試してください。',
+ 'auth/network-request-failed':'通信できません。接続を確認してください。',
+ 'auth/operation-not-allowed':'Firebaseの認証設定がまだ有効になっていません。',
+ 'auth/invalid-api-key':'Firebaseの設定を確認してください。',
+ 'auth/unauthorized-domain':'Firebaseの許可ドメインを確認してください。',
+ 'PERMISSION_DENIED':'データへのアクセスが許可されていません。管理者に連絡してください。',
+ 'permission-denied':'データへのアクセスが許可されていません。管理者に連絡してください。'
+}[e?.code]||'処理できませんでした。通信や設定を確認して、もう一度試してください。');
+function setBusy(on){busy=on;for(const id of ['np-register','np-recover','np-rename','np-logout'])$(id).disabled=on;}
+function validName(v){return v.trim().length>0&&v.trim().length<=20;}
+async function refreshPlayer(){
+ const user=auth.currentUser,id=idFromUser(user);
+ show('np-guest',!id);show('np-profile',false);show('np-incomplete',false);
+ if(!id){message('np-header','ゲスト');return;}
+ const snap=await api.get(api.ref(db,'players/'+user.uid));
+ if(!snap.exists()){show('np-incomplete',true);message('np-header','登録途中');message('np-pending-id',id);return;}
+ const p=snap.val();message('np-nickname',p.nickname);message('np-id',p.id);message('np-header',p.nickname+' さん');$('np-newname').value=p.nickname;show('np-profile',true);
+}
+async function finishProfile(nick){
+ const u=auth.currentUser,id=idFromUser(u);if(!id)throw Error('No player session');
+ const r=api.ref(db,'players/'+u.uid);const old=await api.get(r);
+ if(old.exists())await api.update(r,{nickname:nick});else await api.set(r,{id,nickname:nick,createdAt:api.serverTimestamp()});
+ await refreshPlayer();
+}
+async function playerAction(fn){if(busy||!auth)return;setBusy(true);message('np-status','処理中…');try{await fn();message('np-status','');}catch(e){console.warn('Portal player action',e.code||e.message);try{await refreshPlayer();}catch{}message('np-status',errText(e));}finally{setBusy(false);}}
+function throttle(){const now=Date.now();if(now-lastAttempt<2500){message('np-status','少し間隔をあけて試してください。');return false;}lastAttempt=now;return true;}
+$('np-register-form').addEventListener('submit',e=>{e.preventDefault();const nick=$('np-name').value.trim();if(!validName(nick)||!throttle())return;playerAction(async()=>{if(idFromUser(auth.currentUser)){await refreshPlayer();return;}for(let i=0;i<8;i++){const id=randomId();try{await api.createUserWithEmailAndPassword(auth,playerEmail(id),playerPassword(id));await finishProfile(nick);return;}catch(e){if(e.code!=='auth/email-already-in-use')throw e;}}throw Error('No available ID');});});
+$('np-recover-form').addEventListener('submit',e=>{e.preventDefault();const id=$('np-code').value.trim();if(!/^\d{4}$/.test(id)||!throttle())return;playerAction(async()=>{await api.signInWithEmailAndPassword(auth,playerEmail(id),playerPassword(id));await refreshPlayer();});});
+$('np-pending-form').addEventListener('submit',e=>{e.preventDefault();const nick=$('np-pending-name').value.trim();if(validName(nick))playerAction(()=>finishProfile(nick));});
+$('np-rename-form').addEventListener('submit',e=>{e.preventDefault();const nick=$('np-newname').value.trim();if(validName(nick))playerAction(()=>finishProfile(nick));});
+$('np-logout').addEventListener('click',()=>{if(confirm('ログアウトします。4桁IDを控えましたか？'))playerAction(async()=>{await api.signOut(auth);await refreshPlayer();});});
+$('np-pending-logout').addEventListener('click',()=>playerAction(async()=>{await api.signOut(auth);await refreshPlayer();}));
+async function copyId(id){try{await navigator.clipboard.writeText(id);message('np-status','IDをコピーしました。');}catch{message('np-status','ID：'+id+' を控えてください。');}}
+$('np-copy').addEventListener('click',()=>copyId($('np-id').textContent));
+function adminRender(){const q=$('np-search').value.trim().toLowerCase();const list=$('np-player-list');list.replaceChildren();for(const p of adminRows.filter(x=>x.id.includes(q)||x.nickname.toLowerCase().includes(q))){const row=document.createElement('div');row.className='np-row';const name=document.createElement('strong');name.textContent=p.nickname;const id=document.createElement('code');id.textContent=p.id;const b=document.createElement('button');b.type='button';b.textContent='コピー';b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(p.id);message('np-admin-status','IDをコピーしました。');}catch{message('np-admin-status','ID：'+p.id);}});row.append(name,id,b);list.append(row);}if(!list.children.length)list.textContent='該当するプレイヤーはいません。';message('np-total',adminRows.length+' 人登録');}
+async function adminRefresh(){show('np-admin-list',false);show('np-admin-login',true);adminRows=[];$('np-player-list').replaceChildren();const u=adminAuth.currentUser;if(!u)return;const role=await api.get(api.ref(adminDb,'admins/'+u.uid));if(role.val()!==true){await api.signOut(adminAuth);throw Object.assign(Error('Not an admin'),{code:'permission-denied'});}
+ const snap=await api.get(api.ref(adminDb,'players'));adminRows=Object.values(snap.val()||{}).filter(p=>typeof p?.id==='string'&&typeof p?.nickname==='string').sort((a,b)=>a.nickname.localeCompare(b.nickname,'ja'));show('np-admin-login',false);show('np-admin-list',true);adminRender();}
+async function adminAction(fn){if(!adminAuth||adminBusy)return;adminBusy=true;for(const id of ['np-admin-submit','np-admin-refresh','np-admin-logout'])$(id).disabled=true;message('np-admin-status','処理中…');try{await fn();message('np-admin-status','');}catch(e){show('np-admin-list',false);show('np-admin-login',true);adminRows=[];$('np-player-list').replaceChildren();message('np-admin-status',errText(e));}finally{adminBusy=false;for(const id of ['np-admin-submit','np-admin-refresh','np-admin-logout'])$(id).disabled=false;}}
+$('np-admin-form').addEventListener('submit',e=>{e.preventDefault();adminAction(async()=>{await api.signInWithEmailAndPassword(adminAuth,$('np-admin-email').value.trim(),$('np-admin-password').value);$('np-admin-password').value='';await adminRefresh();});});
+$('np-admin-logout').addEventListener('click',()=>adminAction(async()=>{await api.signOut(adminAuth);await adminRefresh();}));
+$('np-admin-refresh').addEventListener('click',()=>adminAction(adminRefresh));
+$('np-search').addEventListener('input',adminRender);
+async function init(){
+ if(!firebaseConfig?.apiKey||!firebaseConfig?.databaseURL||!firebaseConfig?.projectId){message('np-status','プレイヤー登録は準備中です。ゲームは今まで通り遊べます。');return;}
+ try{const base='https://www.gstatic.com/firebasejs/12.11.0/';const [a,b,c]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-database.js')]);api={...b,...c};const p=a.initializeApp(firebaseConfig,'nyan-portal-player');const m=a.initializeApp(firebaseConfig,'nyan-portal-admin');auth=b.initializeAuth(p,{persistence:[b.indexedDBLocalPersistence,b.browserLocalPersistence,b.inMemoryPersistence]});adminAuth=b.initializeAuth(m,{persistence:[b.browserSessionPersistence,b.inMemoryPersistence]});db=c.getDatabase(p);adminDb=c.getDatabase(m);
+ await Promise.all([auth.authStateReady(),adminAuth.authStateReady()]);show('np-ready',true);show('np-admin',true);message('np-status','');await refreshPlayer();try{await adminRefresh();}catch(e){message('np-admin-status',errText(e));}
+ }catch(e){console.warn('Portal init',e.code||e.message);message('np-status',errText(e));}}
+init();
