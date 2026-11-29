@@ -52,6 +52,67 @@
           }
         }
       }
+    },
+    "liveSessions": {
+      ".read": "auth != null && root.child('players').child(auth.uid).exists()",
+      "$owner": {
+        "$session": {
+          ".write": "auth != null && auth.uid === $owner && (!newData.exists() || (auth != null && root.child('players').child(auth.uid).exists() && $session.matches(/^[A-Za-z0-9_-]{8,100}$/)))",
+          ".validate": "newData.hasChildren(['game','mode','detail','nickname','startedAt','updatedAt'])",
+          "game": {
+            ".validate": "newData.isString() && (newData.val() === 'jara' || newData.val() === 'pazu' || newData.val() === 'cross') && (!data.exists() || newData.val() === data.val())"
+          },
+          "mode": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
+          },
+          "detail": {
+            ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 100"
+          },
+          "nickname": {
+            ".validate": "newData.isString() && (newData.val() === root.child('players').child(auth.uid).child('nickname').val() || (data.exists() && newData.val() === data.val()))"
+          },
+          "startedAt": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && (!data.exists() || newData.val() === data.val())"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber() && newData.val() <= now && newData.val() >= now - 60000"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "liveFrames": {
+      "$owner": {
+        "$session": {
+          ".read": "auth != null && root.child('players').child(auth.uid).exists() && root.child('liveSessions').child($owner).child($session).exists() && root.child('liveSessions').child($owner).child($session).child('updatedAt').val() >= now - 90000",
+          ".write": "auth != null && auth.uid === $owner && (!newData.exists() || (auth != null && root.child('players').child(auth.uid).exists() && $session.matches(/^[A-Za-z0-9_-]{8,100}$/) && root.child('liveSessions').child($owner).child($session).exists() && root.child('liveSessions').child($owner).child($session).child('updatedAt').val() >= now - 90000))",
+          ".validate": "newData.hasChildren(['payload','updatedAt'])",
+          "payload": {
+            ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 16000"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber() && newData.val() <= now && newData.val() >= now - 60000"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "liveViewers": {
+      "$owner": {
+        "$session": {
+          ".read": "auth != null && root.child('players').child(auth.uid).exists()",
+          "$viewer": {
+            "$tab": {
+              ".write": "auth != null && auth.uid === $viewer && (!newData.exists() || (auth != null && root.child('players').child(auth.uid).exists() && $viewer !== $owner && $session.matches(/^[A-Za-z0-9_-]{8,100}$/) && $tab.matches(/^[A-Za-z0-9_-]{8,100}$/) && root.child('liveSessions').child($owner).child($session).exists() && root.child('liveSessions').child($owner).child($session).child('updatedAt').val() >= now - 90000))",
+              ".validate": "newData.isNumber() && newData.val() <= now && newData.val() >= now - 60000"
+            }
+          }
+        }
+      }
     }
   }
 }
