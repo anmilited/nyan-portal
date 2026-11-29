@@ -27,6 +27,31 @@
           ".validate": false
         }
       }
+    },
+    "rankingEvents": {
+      "$game": {
+        "$metric": {
+          ".read": "auth != null && root.child('players').child(auth.uid).exists()",
+          "$uid": {
+            "$event": {
+              ".write": "auth != null && root.child('players').child(auth.uid).exists() && auth.uid === $uid && !data.exists() && newData.exists() && $event.matches(/^[A-Za-z0-9_-]{8,100}$/)",
+              ".validate": "newData.hasChildren(['value','nickname','at']) && (($game === 'pazu' && $metric === 'endless_score' && newData.child('value').val() >= 0 && newData.child('value').val() <= 1000000000) || ($game === 'pazu' && $metric === 'timed_score' && newData.child('value').val() >= 0 && newData.child('value').val() <= 1000000000) || ($game === 'pazu' && $metric === 'cpu_wins' && newData.child('value').val() >= 1 && newData.child('value').val() <= 1) || ($game === 'pazu' && $metric === 'online_wins' && newData.child('value').val() >= 1 && newData.child('value').val() <= 1) || ($game === 'jara' && $metric === 'wins' && newData.child('value').val() >= 1 && newData.child('value').val() <= 1) || ($game === 'jara' && $metric === 'high_score' && newData.child('value').val() >= -1000000000 && newData.child('value').val() <= 1000000000) || ($game === 'jara' && $metric === 'matches' && newData.child('value').val() >= 1 && newData.child('value').val() <= 1) || ($game === 'cross' && $metric === 'clears' && newData.child('value').val() >= 1 && newData.child('value').val() <= 1) || ($game === 'cross' && $metric === 'level' && newData.child('value').val() >= 1 && newData.child('value').val() <= 10) || ($game === 'cross' && $metric === 'time_5' && newData.child('value').val() >= 1 && newData.child('value').val() <= 86400) || ($game === 'cross' && $metric === 'time_10' && newData.child('value').val() >= 1 && newData.child('value').val() <= 86400) || ($game === 'cross' && $metric === 'time_15' && newData.child('value').val() >= 1 && newData.child('value').val() <= 86400))",
+              "value": {
+                ".validate": "newData.isNumber() && newData.val() % 1 === 0"
+              },
+              "nickname": {
+                ".validate": "newData.isString() && newData.val() === root.child('players').child(auth.uid).child('nickname').val()"
+              },
+              "at": {
+                ".validate": "newData.isNumber() && newData.val() <= now && newData.val() >= now - 60000"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
