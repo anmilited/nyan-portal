@@ -1,4 +1,5 @@
 import {firebaseConfig} from './portal-config.js';
+import {getPortalSession} from './portal-sdk.js';
 const $=id=>document.getElementById(id);
 const show=(id,on)=>{$(id).hidden=!on;};
 const message=(id,text)=>{$(id).textContent=text;};
@@ -25,10 +26,10 @@ function validName(v){return v.trim().length>0&&v.trim().length<=20;}
 async function refreshPlayer(){
  const user=auth.currentUser,id=idFromUser(user);
  show('np-guest',!id);show('np-profile',false);show('np-incomplete',false);
- if(!id){message('np-header','ゲスト');return;}
+ if(!id){message('np-header','ゲスト');window.dispatchEvent(new Event('nyan-profile-changed'));return;}
  const snap=await api.get(api.ref(db,'players/'+user.uid));
- if(!snap.exists()){show('np-incomplete',true);message('np-header','登録途中');message('np-pending-id',id);return;}
- const p=snap.val();message('np-nickname',p.nickname);message('np-id',p.id);message('np-header',p.nickname+' さん');$('np-newname').value=p.nickname;show('np-profile',true);
+ if(!snap.exists()){show('np-incomplete',true);message('np-header','登録途中');message('np-pending-id',id);window.dispatchEvent(new Event('nyan-profile-changed'));return;}
+ const p=snap.val();message('np-nickname',p.nickname);message('np-id',p.id);message('np-header',p.nickname+' さん');$('np-newname').value=p.nickname;show('np-profile',true);window.dispatchEvent(new Event('nyan-profile-changed'));
 }
 async function finishProfile(nick){
  const u=auth.currentUser,id=idFromUser(u);if(!id)throw Error('No player session');
@@ -56,7 +57,7 @@ $('np-admin-refresh').addEventListener('click',()=>adminAction(adminRefresh));
 $('np-search').addEventListener('input',adminRender);
 async function init(){
  if(!firebaseConfig?.apiKey||!firebaseConfig?.databaseURL||!firebaseConfig?.projectId){message('np-status','プレイヤー登録は準備中です。ゲームは今まで通り遊べます。');return;}
- try{const base='https://www.gstatic.com/firebasejs/12.11.0/';const [a,b,c]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-database.js')]);api={...b,...c};const p=a.initializeApp(firebaseConfig,'nyan-portal-player');const m=a.initializeApp(firebaseConfig,'nyan-portal-admin');auth=b.initializeAuth(p,{persistence:[b.indexedDBLocalPersistence,b.browserLocalPersistence,b.inMemoryPersistence]});adminAuth=b.initializeAuth(m,{persistence:[b.browserSessionPersistence,b.inMemoryPersistence]});db=c.getDatabase(p);adminDb=c.getDatabase(m);
+ try{const base='https://www.gstatic.com/firebasejs/12.11.0/';const [a,b,c]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-database.js')]);api={...b,...c};const session=await getPortalSession();auth=session.auth;db=session.db;const m=a.initializeApp(firebaseConfig,'nyan-portal-admin');adminAuth=b.initializeAuth(m,{persistence:[b.browserSessionPersistence,b.inMemoryPersistence]});adminDb=c.getDatabase(m);
  await Promise.all([auth.authStateReady(),adminAuth.authStateReady()]);show('np-ready',true);show('np-admin',true);message('np-status','');await refreshPlayer();try{await adminRefresh();}catch(e){message('np-admin-status',errText(e));}
  }catch(e){console.warn('Portal init',e.code||e.message);message('np-status',errText(e));}}
 init();
