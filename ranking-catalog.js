@@ -251,6 +251,22 @@ export const catalog = {
         "max": 100000,
         "unit": "手",
         "group": "いろいろ組み木"
+      },
+      "time_4": {
+        "label": "ひみつの組み木 最速クリア",
+        "type": "min",
+        "min": 1,
+        "max": 2592000,
+        "unit": "秒",
+        "group": "ひみつの組み木"
+      },
+      "moves_4": {
+        "label": "ひみつの組み木 最少手数",
+        "type": "min",
+        "min": 1,
+        "max": 100000,
+        "unit": "手",
+        "group": "ひみつの組み木"
       }
     }
   }
