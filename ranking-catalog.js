@@ -200,5 +200,58 @@ export const catalog = {
         "group": "真夜中の街"
       }
     }
+  },
+  "cube": {
+    "title": "にゃんキューブ！",
+    "metrics": {
+      "time_1": {
+        "label": "はじめての組み木 最速クリア",
+        "type": "min",
+        "min": 1,
+        "max": 2592000,
+        "unit": "秒",
+        "group": "はじめての組み木"
+      },
+      "moves_1": {
+        "label": "はじめての組み木 最少手数",
+        "type": "min",
+        "min": 1,
+        "max": 100000,
+        "unit": "手",
+        "group": "はじめての組み木"
+      },
+      "time_2": {
+        "label": "ねじねじ組み木 最速クリア",
+        "type": "min",
+        "min": 1,
+        "max": 2592000,
+        "unit": "秒",
+        "group": "ねじねじ組み木"
+      },
+      "moves_2": {
+        "label": "ねじねじ組み木 最少手数",
+        "type": "min",
+        "min": 1,
+        "max": 100000,
+        "unit": "手",
+        "group": "ねじねじ組み木"
+      },
+      "time_3": {
+        "label": "いろいろ組み木 最速クリア",
+        "type": "min",
+        "min": 1,
+        "max": 2592000,
+        "unit": "秒",
+        "group": "いろいろ組み木"
+      },
+      "moves_3": {
+        "label": "いろいろ組み木 最少手数",
+        "type": "min",
+        "min": 1,
+        "max": 100000,
+        "unit": "手",
+        "group": "いろいろ組み木"
+      }
+    }
   }
 };
