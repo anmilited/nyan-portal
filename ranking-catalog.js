@@ -91,5 +91,114 @@ export const catalog = {
         "min": 1
       }
     }
+  },
+  "hunt": {
+    "title": "にゃんハント！",
+    "metrics": {
+      "clears": {
+        "label": "累計捕獲数（全ステージ）",
+        "type": "sum",
+        "min": 1,
+        "max": 1,
+        "unit": "匹",
+        "group": "全ステージ"
+      },
+      "high_score": {
+        "label": "ひだまり公園 最高得点",
+        "type": "max",
+        "min": 1000,
+        "max": 6400,
+        "unit": "点",
+        "group": "ひだまり公園"
+      },
+      "park_time": {
+        "label": "ひだまり公園 最速捕獲",
+        "type": "min",
+        "min": 1,
+        "max": 86400,
+        "unit": "秒",
+        "group": "ひだまり公園"
+      },
+      "park_moves": {
+        "label": "ひだまり公園 最少手数",
+        "type": "min",
+        "min": 10,
+        "max": 25,
+        "unit": "手",
+        "group": "ひだまり公園"
+      },
+      "cave_score": {
+        "label": "きらきら洞窟 最高得点",
+        "type": "max",
+        "min": 1000,
+        "max": 6400,
+        "unit": "点",
+        "group": "きらきら洞窟"
+      },
+      "cave_time": {
+        "label": "きらきら洞窟 最速捕獲",
+        "type": "min",
+        "min": 1,
+        "max": 86400,
+        "unit": "秒",
+        "group": "きらきら洞窟"
+      },
+      "cave_moves": {
+        "label": "きらきら洞窟 最少手数",
+        "type": "min",
+        "min": 26,
+        "max": 64,
+        "unit": "手",
+        "group": "きらきら洞窟"
+      },
+      "forest_score": {
+        "label": "迷いの森 最高得点",
+        "type": "max",
+        "min": 1000,
+        "max": 6400,
+        "unit": "点",
+        "group": "迷いの森"
+      },
+      "forest_time": {
+        "label": "迷いの森 最速捕獲",
+        "type": "min",
+        "min": 1,
+        "max": 86400,
+        "unit": "秒",
+        "group": "迷いの森"
+      },
+      "forest_moves": {
+        "label": "迷いの森 最少手数",
+        "type": "min",
+        "min": 40,
+        "max": 100,
+        "unit": "手",
+        "group": "迷いの森"
+      },
+      "town_score": {
+        "label": "真夜中の街 最高得点",
+        "type": "max",
+        "min": 1000,
+        "max": 6400,
+        "unit": "点",
+        "group": "真夜中の街"
+      },
+      "town_time": {
+        "label": "真夜中の街 最速捕獲",
+        "type": "min",
+        "min": 1,
+        "max": 86400,
+        "unit": "秒",
+        "group": "真夜中の街"
+      },
+      "town_moves": {
+        "label": "真夜中の街 最少手数",
+        "type": "min",
+        "min": 90,
+        "max": 225,
+        "unit": "手",
+        "group": "真夜中の街"
+      }
+    }
   }
 };

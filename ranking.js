@@ -5,7 +5,18 @@ const $=id=>document.getElementById(id),game=$('nr-game'),metric=$('nr-metric'),
 let unsub,seq=0,currentData=null,ownUid=null,canRead=false,refreshTimer;
 function options(el,entries){el.replaceChildren(...entries.map(([v,t])=>new Option(t,v)));}
 options(game,Object.entries(catalog).map(([k,v])=>[k,v.title]));game.value='pazu';
-function setMetrics(){options(metric,Object.entries(catalog[game.value].metrics).map(([k,v])=>[k,v.label]));}
+function setMetrics(){
+ const entries=Object.entries(catalog[game.value].metrics);
+ if(!entries.some(([,v])=>v.group)){options(metric,entries.map(([k,v])=>[k,v.label]));return;}
+ const groups=new Map();
+ for(const [k,v] of entries){
+  const group=v.group||'その他';
+  if(!groups.has(group)){const el=document.createElement('optgroup');el.label=group;groups.set(group,el);}
+  groups.get(group).append(new Option(v.label,k));
+ }
+ metric.replaceChildren(...groups.values());
+ metric.selectedIndex=0;
+}
 setMetrics();
 function render(){
  body.replaceChildren();if(!canRead||currentData===null)return;
