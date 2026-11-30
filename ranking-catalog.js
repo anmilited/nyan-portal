@@ -267,6 +267,118 @@ export const catalog = {
         "max": 100000,
         "unit": "手",
         "group": "ひみつの組み木"
+      },
+      "time_5": {
+        "label": "さいごの組み木 最速クリア",
+        "type": "min",
+        "min": 1,
+        "max": 2592000,
+        "unit": "秒",
+        "group": "さいごの組み木"
+      },
+      "moves_5": {
+        "label": "さいごの組み木 最少手数",
+        "type": "min",
+        "min": 1,
+        "max": 100000,
+        "unit": "手",
+        "group": "さいごの組み木"
+      },
+      "practice_clears": {
+        "label": "実践モード累計クリア",
+        "type": "sum",
+        "min": 1,
+        "max": 1,
+        "unit": "回",
+        "group": "実践モード・総合"
+      },
+      "practice_level": {
+        "label": "最高クリアLv",
+        "type": "max",
+        "min": 1,
+        "max": 10,
+        "unit": "Lv",
+        "group": "実践モード・総合"
+      },
+      "practice_clears_1": {
+        "label": "Lv.1 クリア回数",
+        "type": "sum",
+        "min": 1,
+        "max": 1,
+        "unit": "回",
+        "group": "実践モード・レベル別"
+      },
+      "practice_clears_2": {
+        "label": "Lv.2 クリア回数",
+        "type": "sum",
+        "min": 1,
+        "max": 1,
+        "unit": "回",
+        "group": "実践モード・レベル別"
+      },
+      "practice_clears_3": {
+        "label": "Lv.3 クリア回数",
+        "type": "sum",
+        "min": 1,
+        "max": 1,
+        "unit": "回",
+        "group": "実践モード・レベル別"
+      },
+      "practice_clears_4": {
+        "label": "Lv.4 クリア回数",
+        "type": "sum",
+        "min": 1,
+        "max": 1,
+        "unit": "回",
+        "group": "実践モード・レベル別"
+      },
+      "practice_clears_5": {
+        "label": "Lv.5 クリア回数",
+        "type": "sum",
+        "min": 1,
+        "max": 1,
+        "unit": "回",
+        "group": "実践モード・レベル別"
+      },
+      "practice_clears_6": {
+        "label": "Lv.6 クリア回数",
+        "type": "sum",
+        "min": 1,
+        "max": 1,
+        "unit": "回",
+        "group": "実践モード・レベル別"
+      },
+      "practice_clears_7": {
+        "label": "Lv.7 クリア回数",
+        "type": "sum",
+        "min": 1,
+        "max": 1,
+        "unit": "回",
+        "group": "実践モード・レベル別"
+      },
+      "practice_clears_8": {
+        "label": "Lv.8 クリア回数",
+        "type": "sum",
+        "min": 1,
+        "max": 1,
+        "unit": "回",
+        "group": "実践モード・レベル別"
+      },
+      "practice_clears_9": {
+        "label": "Lv.9 クリア回数",
+        "type": "sum",
+        "min": 1,
+        "max": 1,
+        "unit": "回",
+        "group": "実践モード・レベル別"
+      },
+      "practice_clears_10": {
+        "label": "Lv.10 クリア回数",
+        "type": "sum",
+        "min": 1,
+        "max": 1,
+        "unit": "回",
+        "group": "実践モード・レベル別"
       }
     }
   }
