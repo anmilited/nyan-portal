@@ -379,6 +379,30 @@ export const catalog = {
         "max": 1,
         "unit": "回",
         "group": "実践モード・レベル別"
+      },
+      "maou_clears": {
+        "label": "魔王モード 完全クリア回数",
+        "type": "sum",
+        "min": 1,
+        "max": 1,
+        "unit": "回",
+        "group": "魔王モード"
+      },
+      "maou_floor": {
+        "label": "魔王モード 最高到達階層",
+        "type": "max",
+        "min": 1,
+        "max": 5,
+        "unit": "階",
+        "group": "魔王モード"
+      },
+      "maou_progress": {
+        "label": "魔王モード 最大解体率",
+        "type": "max",
+        "min": 0,
+        "max": 100,
+        "unit": "%",
+        "group": "魔王モード"
       }
     }
   }

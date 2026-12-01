@@ -1,5 +1,5 @@
 import {getPortalSession,getPortalPlayer} from './portal-sdk.js';
-export const LIVE_GAMES={jara:{title:'にゃんじゃら！',path:'ann-donjara'},pazu:{title:'にゃんぱず！',path:'nyanpazu'},cross:{title:'にゃんクロス',path:'nyancross'}};
+export const LIVE_GAMES={jara:{title:'にゃんじゃら！',path:'ann-donjara'},pazu:{title:'にゃんぱず！',path:'nyanpazu'},cross:{title:'にゃんクロス',path:'nyancross'},cube:{title:'にゃんキューブ！',path:'nyan-cube'}};
 export const LIVE_TTL=90000;
 export const VIEW_TTL=90000;
 const key=s=>typeof s==='string'&&/^[A-Za-z0-9_-]{8,100}$/.test(s);
@@ -33,16 +33,22 @@ function snapshot(state){
  if(typeof s!=='string'||s.length>16000||!state||typeof state!=='object'||Array.isArray(state))throw Error('INVALID_LIVE_FRAME');
  return s;
 }
+function publicSnapshot(game,state){
+ if(game!=='cube')return snapshot(state);
+ const f=state;
+ if(!f||f.version!==1||f.mode!=='maou'||!Number.isInteger(f.floor)||f.floor<1||f.floor>5||!Number.isInteger(f.total)||f.total<1||f.total>8000||!Number.isInteger(f.removed)||f.removed<0||f.removed>f.total||!Number.isFinite(f.seconds)||f.seconds<0||!['playing','failed','clear'].includes(f.status))throw Error('INVALID_LIVE_FRAME');
+ return snapshot({version:1,mode:'maou',floor:f.floor,total:f.total,removed:f.removed,seconds:f.seconds,status:f.status});
+}
 // One publisher per match. Only explicit opt-in; send public render state, never engine state.
 export async function startBroadcast({game,mode,detail='',state,playerUid}){
- if(!validGame(game))throw Error('INVALID_LIVE_GAME');
+ if(!validGame(game)||(game==='cube'&&mode!=='魔王モード'))throw Error('INVALID_LIVE_GAME');
  const {auth,db,api}=await getPortalSession(),p=await getPortalPlayer();
  if(!p||p.uid!==playerUid)return null;
  const owner=p.uid,session=crypto.randomUUID(),path=owner+'/'+session;
  const meta=api.ref(db,'liveSessions/'+path),frame=api.ref(db,'liveFrames/'+path);
  const connected=api.ref(db,'.info/connected');
  let active=true,ready=false,epoch=0,queue=Promise.resolve(),timer=null,disconnectFns=[],stops=[],lastFrame=0,pending=null;
- let label=clean(detail,100),payload=snapshot(state),name=clean(mode,40,true);
+ let label=clean(detail,100),payload=publicSnapshot(game,state),name=clean(mode,40,true);
  const startedAt=Date.now();
  const same=()=>auth.currentUser?.uid===owner;
  const publish=async()=>{if(!active||!ready||!same())return;await api.set(meta,{game,mode:name,detail:label,nickname:p.nickname,startedAt,updatedAt:api.serverTimestamp()});};
@@ -64,7 +70,7 @@ export async function startBroadcast({game,mode,detail='',state,playerUid}){
  timer=setInterval(()=>enqueue(publish).catch(log),20000);
  try{await initial;}catch(e){close().catch(log);throw e;}
  return {owner,session,url:watchUrl(game,owner,session),
-  update(next,detailText){if(!active)return;payload=snapshot(next);if(detailText!==undefined)label=clean(detailText,100);if(pending===null)pending=setTimeout(()=>{pending=null;enqueue(send).catch(log);},Math.max(0,1000-(Date.now()-lastFrame)));},
+  update(next,detailText){if(!active)return;payload=publicSnapshot(game,next);if(detailText!==undefined)label=clean(detailText,100);if(pending===null)pending=setTimeout(()=>{pending=null;enqueue(send).catch(log);},Math.max(0,1000-(Date.now()-lastFrame)));},
   stop:close};
 }
 // Registered viewers only. Independent from match participation; presence per tab, counts unique players.
