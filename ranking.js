@@ -18,12 +18,19 @@ function setMetrics(){
  metric.selectedIndex=0;
 }
 setMetrics();
+function formatValue(spec,value){
+ if(spec.format==='dungeon-reach'){
+  const labels=['びぎにゃー','ふつう','むずかしい','魔王'];
+  return labels[Math.floor(value/100)-1]+' B'+(value%100)+'F';
+ }
+ return spec.unit==='Lv.'?'Lv.'+value:value.toLocaleString('ja-JP')+' '+spec.unit;
+}
 function render(){
  body.replaceChildren();if(!canRead||currentData===null)return;
  const spec=catalog[game.value].metrics[metric.value];
  const rows=aggregateRows(currentData,spec,period.value);
  status.textContent=rows.length?rows.length+' 人の記録':'まだ記録がありません。ゲーム連携後に表示されます。';
- for(const p of rows){const tr=document.createElement('tr');if(p.uid===ownUid)tr.className='nr-own';for(const t of [String(p.rank),p.nickname+(p.uid===ownUid?'（あなた）':''),spec.unit==='Lv.'?'Lv.'+p.value:p.value.toLocaleString('ja-JP')+' '+spec.unit]){const td=document.createElement('td');td.textContent=t;tr.append(td);}body.append(tr);}
+ for(const p of rows){const tr=document.createElement('tr');if(p.uid===ownUid)tr.className='nr-own';for(const t of [String(p.rank),p.nickname+(p.uid===ownUid?'（あなた）':''),formatValue(spec,p.value)]){const td=document.createElement('td');td.textContent=t;tr.append(td);}body.append(tr);}
 }
 async function load(){
  const run=++seq;unsub?.();unsub=null;currentData=null;body.replaceChildren();

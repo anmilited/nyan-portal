@@ -405,5 +405,36 @@ export const catalog = {
         "group": "魔王モード"
       }
     }
+  },
+  "dungeon": {
+    "title": "にゃんジョン！！",
+    "metrics": {
+      "reach": {
+        "label": "最高到達難易度・階層",
+        "type": "max",
+        "min": 101,
+        "max": 430,
+        "unit": "",
+        "ranges": [
+          [
+            101,
+            103
+          ],
+          [
+            201,
+            205
+          ],
+          [
+            301,
+            310
+          ],
+          [
+            401,
+            430
+          ]
+        ],
+        "format": "dungeon-reach"
+      }
+    }
   }
 };

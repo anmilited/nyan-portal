@@ -26,7 +26,7 @@ export function newResultId(){return crypto.randomUUID();}
 export async function submitResult({game,metric,value,resultId,playerUid}){
  const m=Object.hasOwn(catalog,game)?catalog[game].metrics:null;
  const spec=m&&Object.hasOwn(m,metric)?m[metric]:null;
- if(!spec||!Number.isSafeInteger(value)||value<(spec.min??(spec.type==='sum'?1:0))||value>spec.max)throw new Error('INVALID_METRIC_OR_VALUE');
+ if(!spec||!Number.isSafeInteger(value)||value<(spec.min??(spec.type==='sum'?1:0))||value>spec.max||(spec.ranges&&!spec.ranges.some(([lo,hi])=>value>=lo&&value<=hi)))throw new Error('INVALID_METRIC_OR_VALUE');
  if(typeof resultId!=='string'||!/^[A-Za-z0-9_-]{8,100}$/.test(resultId))throw new Error('INVALID_RESULT_ID');
  const {auth,db,api}=await getPortalSession();
  const p=await getPortalPlayer();

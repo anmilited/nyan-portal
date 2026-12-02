@@ -12,7 +12,7 @@ const portal = await import('https://anmilited.github.io/nyan-portal/portal-sdk.
 const p = await portal.getPortalPlayer();
 // プレイ開始時のUIDを固定。公開許可ONのときだけ実行。
 const broadcast = p ? await live.startBroadcast({
-  game: 'pazu', // jara / pazu / cross / cube
+  game: 'pazu', // jara / pazu / cross / cube / dungeon
   mode: 'エンドレス',
   detail: 'Lv.1',
   playerUid: p.uid,
@@ -55,9 +55,12 @@ if (link) {
 | pazu | エンドレス・タイムアタック・CPU・オンライン | 現在表示されている盤面、公開スコア、残り時間、公開済み攻撃演出情報 | 非公開の次の生成情報、乱数状態、対戦用認証情報 |
 | cross | 通常・カラー・魔王等のソロモード | プレイヤーが塗った現在盤面、公開ヒント、盤面サイズ、経過時間、モード | 正解画像、解答配列、生成シードなど解答を逆算できる内部情報 |
 | cube | 魔王モードのみ・進捗観戦 | version:1, mode:'maou', floor, total, removed, seconds, status（playing / failed / clear） | シード、爆弾、解答、内部座標、ピース配置、その他内部状態 |
+| dungeon | 探索・ボス戦 | version:1, kind:explore/boss、難易度・階層・HP、発見済み地図/イベント・現在座標/方向・遭遇、ボス種別・HP・状態・表示範囲ノーツ・公開判定 | 秘密ID、乱数、未発見の地図/秘密、全階層、謎解き解答、所持品、内部状態 |
 - フレームの具体的スキーマは各ゲームで定義し、versionを付ける。描画に必要な公開データだけを手作業で抽出する。内部状態を丸ごと JSON.stringify してはいけない。観戦者が開発者ツールでフレームの全データを見られる前提で設計する。観戦者が口頭で助言すること自体は防げない。
 
 にゃんキューブ！の観戦リンクは既存のルートURL形式を維持し、ゲーム側が `maou-watch.html` にクエリを保持して分岐する。公開初期OFF。3D盤面の再現は行わず、階層・解体済みピース数・割合・経過時間・状態のみ表示する。SDKはcubeのフレームを上記7フィールドに限定して送信する。
+
+にゃんジョン！！は `watch.html` へルートURLから分岐する。公開初期OFF、modeはびぎにゃー/ふつう/むずかしい/魔王、detailはB階数またはボス戦。公開フレームの詳細はゲーム側 phase5-portal.js を参照。SDKは探索・ボス戦で許可フィールドのみ再抽出し、既存の16,000文字上限を適用する。探索は公開2D地図、ボス戦は簡易描画であり完全3D再現ではない。
 
 ## データベース
 - liveSessions/{ownerUid}/{sessionId}: game, mode, detail, nickname, startedAt, updatedAt

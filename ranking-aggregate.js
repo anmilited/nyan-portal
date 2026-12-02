@@ -15,7 +15,7 @@ export function aggregateRows(raw,spec,period='all',now=Date.now()){
    if(!e||!Number.isSafeInteger(e.value)||!Number.isFinite(e.at)||typeof e.nickname!=='string')continue;
    if(e.at>latest){latest=e.at;nickname=e.nickname;}
    if(e.at<start||e.at>now+60000)continue;
-   if(e.value<(spec.min??(spec.type==='sum'?1:0))||e.value>spec.max)continue;
+   if(e.value<(spec.min??(spec.type==='sum'?1:0))||e.value>spec.max||(spec.ranges&&!spec.ranges.some(([lo,hi])=>e.value>=lo&&e.value<=hi)))continue;
    value=value===null?e.value:spec.type==='sum'?value+e.value:spec.type==='min'?Math.min(value,e.value):Math.max(value,e.value);
   }
   if(value!==null)rows.push({uid,nickname,value});

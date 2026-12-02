@@ -1,5 +1,5 @@
 import {getPortalSession,getPortalPlayer} from './portal-sdk.js';
-export const LIVE_GAMES={jara:{title:'にゃんじゃら！',path:'ann-donjara'},pazu:{title:'にゃんぱず！',path:'nyanpazu'},cross:{title:'にゃんクロス',path:'nyancross'},cube:{title:'にゃんキューブ！',path:'nyan-cube'}};
+export const LIVE_GAMES={jara:{title:'にゃんじゃら！',path:'ann-donjara'},pazu:{title:'にゃんぱず！',path:'nyanpazu'},cross:{title:'にゃんクロス',path:'nyancross'},cube:{title:'にゃんキューブ！',path:'nyan-cube'},dungeon:{title:'にゃんジョン！！',path:'nyan-dungeon'}};
 export const LIVE_TTL=90000;
 export const VIEW_TTL=90000;
 const key=s=>typeof s==='string'&&/^[A-Za-z0-9_-]{8,100}$/.test(s);
@@ -33,7 +33,26 @@ function snapshot(state){
  if(typeof s!=='string'||s.length>16000||!state||typeof state!=='object'||Array.isArray(state))throw Error('INVALID_LIVE_FRAME');
  return s;
 }
+const dungeonModes={easy:3,normal:5,hard:10,demon:30};
+const dungeonLabels=['びぎにゃー','ふつう','むずかしい','魔王'];
+function dungeonSnapshot(f){
+ const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b,finite=(v,a,b)=>Number.isFinite(v)&&v>=a&&v<=b;
+ const fail=()=>{throw Error('INVALID_LIVE_FRAME')};
+ if(!f||f.version!==1||!Object.hasOwn(dungeonModes,f.mode)||f.total!==dungeonModes[f.mode]||!int(f.level,1,f.total)||!finite(f.hp,0,1e6)||!finite(f.maxHp,1,1e6)||f.hp>f.maxHp)fail();
+ const common={version:1,kind:f.kind,mode:f.mode,level:f.level,total:f.total,hp:f.hp,maxHp:f.maxHp};
+ if(f.kind==='explore'){
+  if(!int(f.width,1,64)||!int(f.height,1,64)||!int(f.x,0,f.width-1)||!int(f.z,0,f.height-1)||!int(f.dir,0,3)||!Array.isArray(f.cells)||f.cells.length>4096||!f.cells.every(c=>Array.isArray(c)&&c.length===2&&int(c[0],0,f.width-1)&&int(c[1],0,f.height-1))||!Array.isArray(f.events)||f.events.length>256||!f.events.every(e=>e&&int(e.x,0,f.width-1)&&int(e.z,0,f.height-1)&&['entry','exit','merchant','opened','chest','gate','hint','trap'].includes(e.kind)))fail();
+  if(f.encounter!=null&&(!['slime','bat','golem','mimic'].includes(f.encounter.type)||typeof f.encounter.name!=='string'||f.encounter.name.length>80))fail();
+  return snapshot({...common,x:f.x,z:f.z,dir:f.dir,width:f.width,height:f.height,cells:f.cells.map(c=>[c[0],c[1]]),events:f.events.map(e=>({x:e.x,z:e.z,kind:e.kind})),encounter:f.encounter?{type:f.encounter.type,name:f.encounter.name}:null});
+ }
+ if(f.kind!=='boss'||!['easy','normal','hard','demon','hard_slime','hard_golem','demon_slime','demon_golem','demon_dragon'].includes(f.boss)||!finite(f.bossHP,0,1e6)||!finite(f.maxBoss,1,1e6)||f.bossHP>f.maxBoss||!int(f.bars,1,20)||!['ready','running','paused','item','countdown','intro','won','lost'].includes(f.phase)||!finite(f.time,0,1e9)||!finite(f.combo,0,1e9)||!finite(f.gauge,0,100)||typeof f.berserk!=='boolean'||!Array.isArray(f.notes)||f.notes.length>64||!f.notes.every(n=>n&&['attack','guard','special','heal','item'].includes(n.kind)&&int(n.lane,0,3)&&finite(n.at,0,1e9)&&finite(n.lead,1,10000)))fail();
+ const e=f.last;
+ if(e!=null&&(!['judgment','enemy','heal','won','lost','berserk'].includes(e.type)||!finite(e.time,0,1e9)||![null,'perfect','good','miss'].includes(e.grade)))fail();
+ const last=e?{type:e.type,grade:e.grade,kind:['attack','guard','special','heal','item'].includes(e.kind)?e.kind:null,time:e.time,damage:finite(e.damage,0,1e9)?e.damage:0,healed:finite(e.healed,0,1e9)?e.healed:0}:null;
+ return snapshot({...common,boss:f.boss,bossHP:f.bossHP,maxBoss:f.maxBoss,bars:f.bars,phase:f.phase,time:f.time,combo:f.combo,gauge:f.gauge,berserk:f.berserk,notes:f.notes.map(n=>({kind:n.kind,lane:n.lane,at:n.at,lead:n.lead})),last});
+}
 function publicSnapshot(game,state){
+ if(game==='dungeon')return dungeonSnapshot(state);
  if(game!=='cube')return snapshot(state);
  const f=state;
  if(!f||f.version!==1||f.mode!=='maou'||!Number.isInteger(f.floor)||f.floor<1||f.floor>5||!Number.isInteger(f.total)||f.total<1||f.total>8000||!Number.isInteger(f.removed)||f.removed<0||f.removed>f.total||!Number.isFinite(f.seconds)||f.seconds<0||!['playing','failed','clear'].includes(f.status))throw Error('INVALID_LIVE_FRAME');
@@ -41,7 +60,7 @@ function publicSnapshot(game,state){
 }
 // One publisher per match. Only explicit opt-in; send public render state, never engine state.
 export async function startBroadcast({game,mode,detail='',state,playerUid}){
- if(!validGame(game)||(game==='cube'&&mode!=='魔王モード'))throw Error('INVALID_LIVE_GAME');
+ if(!validGame(game)||(game==='cube'&&mode!=='魔王モード')||(game==='dungeon'&&!dungeonLabels.includes(mode)))throw Error('INVALID_LIVE_GAME');
  const {auth,db,api}=await getPortalSession(),p=await getPortalPlayer();
  if(!p||p.uid!==playerUid)return null;
  const owner=p.uid,session=crypto.randomUUID(),path=owner+'/'+session;
