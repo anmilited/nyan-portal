@@ -1,0 +1,27 @@
+name: Cloud Sync release safety checks
+on:
+  push:
+    branches: [feature/cloud-sync-phase2]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Core and migration tests
+        run: node --test tests/cloud-save-core.test.mjs tests/cloud-save-phase4b.test.mjs
+      - name: Install test-only dependencies
+        run: npm install --no-save --no-package-lock firebase@11 @firebase/rules-unit-testing@4 firebase-tools@14
+      - name: Local demo emulator only
+        run: npx firebase emulators:exec --config firebase.cloud-sync-test.json --only database --project demo-nyan-cloud-sync "node tests/cloud-save-rules.emulator.mjs"
