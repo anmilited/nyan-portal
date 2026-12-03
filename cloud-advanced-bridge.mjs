@@ -12,12 +12,12 @@ export function createAdvancedStore({game,uid,client,slots,storage,localOnly=[],
  const mark=(slot,status)=>{states.set(slot,status);onStatus({slot,status,states:Object.fromEntries(states)})};
  const statusOf=(slot,data)=>slots[slot].terminal?.(data)?'tombstone':'active';
  function schedule(slot){if(timers.has(slot))return;timers.set(slot,timerSet(()=>{timers.delete(slot);void flush(slot)},31000))}
- function edit(k,value){const slot=keys.get(k);if(!slot){const target=localOnly.includes(k)?prefix+'local:'+k:k;if(value===null)storage.removeItem(target);else storage.setItem(target,value);return}const old=read(slot);if((old.data[k]??null)===value)return;const data={...old.data};if(value===null)delete data[k];else data[k]=String(value);validate(slot,data);put(slot,{...old,data,dirty:true,stamp:uuid()});mark(slot,'pending');if(statusOf(slot,data)==='tombstone'||slots[slot].critical?.(data,k)){void flush(slot,true)}else schedule(slot)}
+ function edit(k,value){const slot=keys.get(k);if(!slot){const target=localOnly.includes(k)?prefix+'local:'+k:k;if(value===null)storage.removeItem(target);else storage.setItem(target,value);return}const old=read(slot);if((old.data[k]??null)===value)return;const data={...old.data};if(value===null)delete data[k];else data[k]=String(value);validate(slot,data);put(slot,{...old,data,dirty:true,stamp:uuid()});if(states.get(slot)==='conflict')return;mark(slot,'pending');if(statusOf(slot,data)==='tombstone'||slots[slot].critical?.(data,k)){void flush(slot,true)}else schedule(slot)}
  function advance(old,s){if(old===s.token)return true;try{const [rev,base,pending]=JSON.parse(old);const [rr,rb]=JSON.parse(s.token);return !!pending&&!s.pending&&rr===rev+1&&rb===pending}catch{return false}}
  async function hydrate(slot,{importLegacy=false,acceptRemote=false}={}){
+  if(acceptRemote&&states.get(slot)!=='conflict')return true;
   let local=read(slot),s=await client.hydrate(slot);
   if(['offline','unavailable','changed_retry'].includes(s.status)){mark(slot,s.status);return false}
-  if(acceptRemote&&states.get(slot)!=='conflict')return true;
   if(acceptRemote){if(local.dirty)storage.setItem(prefix+'archive:'+slot+':'+uuid(),JSON.stringify(local));s=await client.acceptRemote(slot,s.token);if(s.status!=='synced'){mark(slot,s.status);return false}}
   else if(s.status==='conflict'){mark(slot,'conflict');return false}
   if(!acceptRemote&&local.dirty){
@@ -45,7 +45,7 @@ export function createAdvancedStore({game,uid,client,slots,storage,localOnly=[],
   }catch(e){mark(slot,e.message==='LOCAL_STALE'?'conflict':'local_error')}})();
   tasks.set(slot,job);try{await job}finally{if(tasks.get(slot)===job)tasks.delete(slot)}
  }
- async function prepare(options={}){let ok=true;for(const slot of names){try{if(!await hydrate(slot,options))ok=false}catch{mark(slot,'local_error');ok=false}}if(ok)for(const slot of names)if(read(slot).dirty)schedule(slot);return ok}
+ async function prepare(options={}){let ok=true;for(let i=0;i<names.length;i+=3){await Promise.all(names.slice(i,i+3).map(async slot=>{try{if(!await hydrate(slot,options))ok=false}catch{mark(slot,'local_error');ok=false}}))}if(ok)for(const slot of names)if(read(slot).dirty)schedule(slot);return ok}
  return {uid,getItem:k=>keys.has(k)?read(keys.get(k)).data[k]??null:storage.getItem(localOnly.includes(k)?prefix+'local:'+k:k),setItem:(k,v)=>edit(k,String(v)),removeItem:k=>edit(k,null),prepare,flushAll:async(critical=false)=>{for(const slot of names)await flush(slot,critical)},exportData:()=>Object.fromEntries(names.map(slot=>[slot,read(slot).data])),get states(){return Object.fromEntries(states)}};
 }
 export async function openAdvancedPreview({game,slots,anchor,localOnly=[],legacyAllowed=true}){
