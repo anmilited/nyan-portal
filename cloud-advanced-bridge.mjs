@@ -12,7 +12,7 @@ export function createAdvancedStore({game,uid,client,slots,storage,localOnly=[],
  const mark=(slot,status)=>{states.set(slot,status);onStatus({slot,status,states:Object.fromEntries(states)})};
  const statusOf=(slot,data)=>slots[slot].terminal?.(data)?'tombstone':'active';
  function schedule(slot){if(timers.has(slot))return;timers.set(slot,timerSet(()=>{timers.delete(slot);void flush(slot)},31000))}
- function edit(k,value){const slot=keys.get(k);if(!slot){const target=localOnly.includes(k)?prefix+'local:'+k:k;if(value===null)storage.removeItem(target);else storage.setItem(target,value);return}const old=read(slot);if((old.data[k]??null)===value)return;const data={...old.data};if(value===null)delete data[k];else data[k]=String(value);validate(slot,data);put(slot,{...old,data,dirty:true,stamp:uuid()});if(states.get(slot)==='conflict')return;mark(slot,'pending');if(statusOf(slot,data)==='tombstone'||slots[slot].critical?.(data,k)){void flush(slot,true)}else schedule(slot)}
+ function edit(k,value){const slot=keys.get(k);if(!slot){const target=localOnly.includes(k)?prefix+'local:'+k:k;if(value===null)storage.removeItem(target);else storage.setItem(target,value);return}const old=read(slot);if((old.data[k]??null)===value)return;const data={...old.data};if(value===null)delete data[k];else data[k]=String(value);validate(slot,data);const stamp=uuid(),barriers=[...(old.barriers??[])];if(statusOf(slot,data)==='tombstone'){if(barriers.length>=32)throw Error('TERMINAL_QUEUE_LIMIT');barriers.push({data,stamp});}put(slot,{...old,data,dirty:true,stamp,barriers});if(states.get(slot)==='conflict')return;mark(slot,'pending');if(statusOf(slot,data)==='tombstone'||slots[slot].critical?.(data,k)){void flush(slot,true)}else schedule(slot)}
  function advance(old,s){if(old===s.token)return true;try{const [rev,base,pending]=JSON.parse(old);const [rr,rb]=JSON.parse(s.token);return !!pending&&!s.pending&&rr===rev+1&&rb===pending}catch{return false}}
  async function hydrate(slot,{importLegacy=false,acceptRemote=false}={}){
   if(acceptRemote&&states.get(slot)!=='conflict')return true;
@@ -26,22 +26,29 @@ export function createAdvancedStore({game,uid,client,slots,storage,localOnly=[],
   }
   let data=s.record?validate(slot,decode(slot,s.record.payload)):{};
   let dirty=!!s.pending;
-  if(importLegacy&&!s.record&&!local.dirty){const legacy={};for(const k of slots[slot].keys){const v=storage.getItem(k);if(v!==null)legacy[k]=v}if(Object.keys(legacy).length){data=validate(slot,legacy);dirty=true}}
+  if(importLegacy&&!s.record&&!local.dirty&&local.stamp===null){const legacy={};for(const k of slots[slot].keys){const v=storage.getItem(k);if(v!==null)legacy[k]=v}if(Object.keys(legacy).length){data=validate(slot,legacy);dirty=true}}
   put(slot,{data,dirty,token:s.token,stamp:uuid()});mark(slot,dirty?'pending':'synced');return true;
  }
  async function flush(slot,critical=false){
-  if(tasks.has(slot)){await tasks.get(slot);if(critical&&read(slot).dirty&&states.get(slot)!=='conflict'&&!tasks.has(slot))return flush(slot,true);return}
+  if(tasks.has(slot)){await tasks.get(slot);if(critical&&read(slot).dirty&&states.get(slot)==='pending'&&!tasks.has(slot))schedule(slot);return}
   const job=(async()=>{try{
    let local=read(slot);if(!local.dirty)return;
    if(states.get(slot)==='conflict')return;
    if(local.token===null){mark(slot,'unavailable');return}
-   const before=local.stamp;let s=await client.stage(slot,{expectedToken:local.token,payload:encode(slot,local.data),status:statusOf(slot,local.data)});
+   const barrier=local.barriers?.[0],target=barrier?.data??local.data,before=barrier?.stamp??local.stamp;
+   let s;try{s=await client.stage(slot,{expectedToken:local.token,payload:encode(slot,target),status:statusOf(slot,target)})}catch(e){
+    if(e.message!=='TERMINAL_PENDING')throw e;
+    s=await client.flush(slot,{critical:true});const latest=read(slot);put(slot,{...latest,token:s.token});
+    mark(slot,s.status);if(['synced','unchanged'].includes(s.status))schedule(slot);return;
+   }
    let latest=read(slot);put(slot,{...latest,token:s.token});
-   s=await client.flush(slot,{critical});latest=read(slot);
+   s=await client.flush(slot,{critical:critical||!!barrier});latest=read(slot);
    const confirmed=['synced','unchanged'].includes(s.status);
-   put(slot,{...latest,token:s.token,dirty:!confirmed||latest.stamp!==before});
-   mark(slot,confirmed&&latest.stamp!==before?'pending':s.status);
-   if(s.status==='deferred'||confirmed&&latest.stamp!==before)schedule(slot);
+   const remaining=confirmed&&barrier? (latest.barriers??[]).filter(x=>x.stamp!==barrier.stamp):latest.barriers??[];
+   const dirty=!confirmed||latest.stamp!==before||remaining.length>0;
+   put(slot,{...latest,token:s.token,dirty,barriers:remaining});
+   mark(slot,confirmed&&dirty?'pending':s.status);
+   if(s.status==='deferred'||confirmed&&dirty)schedule(slot);
   }catch(e){mark(slot,e.message==='LOCAL_STALE'?'conflict':'local_error')}})();
   tasks.set(slot,job);try{await job}finally{if(tasks.get(slot)===job)tasks.delete(slot)}
  }
@@ -62,7 +69,7 @@ export async function openAdvancedPreview({game,slots,anchor,localOnly=[],legacy
  btn('端末データを書き出す',()=>{const b=new Blob([JSON.stringify({game,version:1,slots:store.exportData()})],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=game+'-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)});
  const sync=btn('今すぐ保存',()=>{if(prepared)void store.flushAll(true)});sync.disabled=true;
  let ok=false;
- try{const migrationKey='nyan-advanced-v1:'+game+':'+client.uid+':migration-confirmed';ok=await store.prepare({importLegacy:legacyAllowed&&!localStorage.getItem(migrationKey)&&Object.values(slots).some(s=>s.keys.some(k=>localStorage.getItem(k)!==null))&&confirm('この端末の旧データが現在のID本人のものなら、空のクラウド保存枠に取り込みます。元データは残します。引き継ぎますか？')});if(ok)localStorage.setItem(migrationKey,'1')}catch{}
+ try{const migrationKey='nyan-advanced-v1:'+game+':'+client.uid+':migration-confirmed';ok=await store.prepare({importLegacy:legacyAllowed&&!localStorage.getItem(migrationKey)&&Object.values(slots).some(s=>s.keys.some(k=>localStorage.getItem(k)!==null))&&confirm('この端末の旧データが現在のID本人のものなら、空のクラウド保存枠に取り込みます。元データは残します。引き継ぎますか？')});if(ok&&Object.values(store.states).every(x=>x==='synced'))localStorage.setItem(migrationKey,'1')}catch{}
  if(!ok){
   status.textContent='クラウド保存を確認できません。旧データや競合を保護するためプレビューを停止しました。';
   btn('再確認',()=>location.reload());btn('競合を退避してクラウド採用',async()=>{if(confirm('端末の競合データを退避してクラウドを採用しますか？')){if(await store.prepare({acceptRemote:true}))location.reload()}});
