@@ -9,6 +9,43 @@ export function downloadMigrationBackup(input){
  a.href=url;a.download=input.game+'-migration-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
+// Local envelope compression only; the Firebase wire format stays unchanged.
+const PACK_PREFIX='~NYAN-LZ1~', ESC='\uffff', MAX_ENVELOPE=12000000;
+function checksum(s){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return (h>>>0).toString(16).padStart(8,'0')}
+export function packLocalEnvelope(value){
+ const raw=JSON.stringify(value);if(raw.length<32768)return raw;
+ if(raw.length>MAX_ENVELOPE)throw Error('LOCAL_ENVELOPE_LIMIT');
+ const dict=new Map(),out=[];let i=0;
+ while(i<raw.length){
+  const k=raw.slice(i,i+3),p=dict.get(k);dict.set(k,i);
+  let len=0,off=p===undefined?0:i-p;
+  if(k.length===3&&off>0&&off<=65535){const max=Math.min(65535,raw.length-i);while(len<max&&raw.charCodeAt(i+len)===raw.charCodeAt(i+len-off))len++}
+  if(len>=5){out.push(ESC,String.fromCharCode(off),String.fromCharCode(len));i+=len}
+  else{const ch=raw[i++];out.push(ch===ESC?ESC+'\0':ch)}
+ }
+ const body=out.join(''),packed=PACK_PREFIX+raw.length+':'+checksum(raw)+':'+body;
+ return packed.length<raw.length*.9?packed:raw;
+}
+export function unpackLocalEnvelope(s){
+ if(typeof s!=='string')throw Error('LOCAL_ENVELOPE_FORMAT');
+ if(!s.startsWith(PACK_PREFIX))return JSON.parse(s);
+ const head=/^~NYAN-LZ1~([0-9]{1,8}):([0-9a-f]{8}):/.exec(s);
+ if(!head)throw Error('LOCAL_ENVELOPE_HEADER');
+ const limit=Number(head[1]);if(limit>MAX_ENVELOPE)throw Error('LOCAL_ENVELOPE_LIMIT');
+ let out='',i=head[0].length;
+ while(i<s.length){
+  const c=s[i++];if(c!==ESC){out+=c}
+  else{
+   if(i>=s.length)throw Error('LOCAL_ENVELOPE_TRUNCATED');
+   const off=s.charCodeAt(i++);if(!off)out+=ESC;
+   else{if(i>=s.length||off>out.length)throw Error('LOCAL_ENVELOPE_REFERENCE');const len=s.charCodeAt(i++);if(len<5||out.length+len>limit)throw Error('LOCAL_ENVELOPE_REFERENCE');const tail=out.slice(-off);out+=tail.repeat(Math.ceil(len/off)).slice(0,len)}
+  }
+  if(out.length>limit)throw Error('LOCAL_ENVELOPE_LIMIT');
+ }
+ if(out.length!==limit||checksum(out)!==head[2])throw Error('LOCAL_ENVELOPE_CHECKSUM');
+ return JSON.parse(out);
+}
+
 // Phase 3c: one native storage envelope per slot, fixed UID, no realtime listener.
 // The native save API remains synchronous; network I/O never blocks a game action.
 export function createAdvancedStore({game,uid,client,slots,storage,localOnly=[],clock=Date.now,uuid=()=>crypto.randomUUID(),onStatus=()=>{},timerSet=setTimeout,timerClear=clearTimeout}){
@@ -18,8 +55,8 @@ export function createAdvancedStore({game,uid,client,slots,storage,localOnly=[],
  const decode=(slot,payload)=>slots[slot].decode?slots[slot].decode(payload):JSON.parse(payload);
  const validate=(slot,data)=>{if(!data||typeof data!=='object'||Array.isArray(data)||Object.keys(data).some(k=>!slots[slot].keys.includes(k)||typeof data[k]!=='string'))throw Error('INVALID_SLOT_DATA');slots[slot].validate(data,uid);return data};
  const blank=()=>({data:{},dirty:false,token:null,stamp:null});
- const read=slot=>{if(cache.has(slot))return cache.get(slot);const raw=storage.getItem(prefix+slot);const v=raw===null?blank():JSON.parse(raw);validate(slot,v.data);if(typeof v.dirty!=='boolean')throw Error('INVALID_LOCAL_ENVELOPE');cache.set(slot,v);return v};
- const put=(slot,v)=>{storage.setItem(prefix+slot,JSON.stringify(v));cache.set(slot,v)};
+ const read=slot=>{if(cache.has(slot))return cache.get(slot);const raw=storage.getItem(prefix+slot);const v=raw===null?blank():unpackLocalEnvelope(raw);validate(slot,v.data);if(typeof v.dirty!=='boolean')throw Error('INVALID_LOCAL_ENVELOPE');cache.set(slot,v);return v};
+ const put=(slot,v)=>{storage.setItem(prefix+slot,packLocalEnvelope(v));cache.set(slot,v)};
  const mark=(slot,status)=>{states.set(slot,status);onStatus({slot,status,states:Object.fromEntries(states)})};
  const statusOf=(slot,data)=>slots[slot].terminal?.(data)?'tombstone':'active';
  function schedule(slot){if(timers.has(slot))return;timers.set(slot,timerSet(()=>{timers.delete(slot);void flush(slot)},31000))}
@@ -29,7 +66,7 @@ export function createAdvancedStore({game,uid,client,slots,storage,localOnly=[],
   if(acceptRemote&&states.get(slot)!=='conflict')return true;
   let local=read(slot),s=await client.hydrate(slot);
   if(['offline','unavailable','changed_retry'].includes(s.status)){mark(slot,s.status);return false}
-  if(acceptRemote){if(local.dirty)storage.setItem(prefix+'archive:'+slot+':'+uuid(),JSON.stringify(local));s=await client.acceptRemote(slot,s.token);if(s.status!=='synced'){mark(slot,s.status);return false}}
+  if(acceptRemote){if(local.dirty)storage.setItem(prefix+'archive:'+slot+':'+uuid(),packLocalEnvelope(local));s=await client.acceptRemote(slot,s.token);if(s.status!=='synced'){mark(slot,s.status);return false}}
   else if(s.status==='conflict'&&(!slots[slot].merge||!local.dirty)){mark(slot,'conflict');return false}
   if(!acceptRemote&&local.dirty&&slots[slot].merge&&(s.status==='conflict'||local.token!==s.token&&!advance(local.token,s)&&s.record)){
    try{
