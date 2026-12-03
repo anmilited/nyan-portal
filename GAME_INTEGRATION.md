@@ -1,30 +1,111 @@
-# にゃんシリーズ 共通プレイヤー・ランキング連携規格 v0.3
-対象：にゃんぱず、にゃんじゃら、にゃんクロス、にゃんハント！、にゃんキューブ！、にゃんジョン！！、今後の新作。ポータル管理室が管理する共通API。
-## 絶対条件
-- 既存の Firebase 対戦用プロジェクト、対戦ルール、既存ゲームのローカルセーブは維持。
-- プレイヤーはポータルで登録済みのニックネームと4桁IDを使う。ゲーム側で別のIDを発行しない。4桁IDは認証用の秘密なのでURL、戦績、画面のランキング、ログに含めない。
-- GitHub Pages の同一オリジン https://anmilited.github.io/ で、Firebaseアプリ名 nyan-portal-player と認証永続化を共有する。管理者アプリを使用しない。
-- ゲストは従来通り遊べるがランキングに記録しない。共通認証が失敗してもゲーム本体は止めない。
-- 既存プレイヤーの内部UID・登録データを変更/削除しない。
-## API (ES Modules)
+# HYPER NEET GAMES 共通ゲーム開発・連携規格 v1.0
+更新日: 2026-12-04 JST
+管理: にゃんげーむ！総合管理室 / ポータル管理室
+正式参照先: https://github.com/anmilited/nyan-portal/blob/main/GAME_INTEGRATION.md
+
+## 1. 目的・適用範囲
+新作・既存作品の開発時に共通プレイヤー認証、ランキング、観戦、クラウドセーブ、端末間同期、公開運用を初期設計から組み込むための上位規格。作品固有の企画・UI・ゲーム性は個別 MASTER_SPEC.md に従う。共通機能は個別作品の仕様に合わせて実装するが、共通プロトコルを独自変更しない。
+- 現在のクラウド同期対象: jara / pazu / cross / hunt / cube / dungeon の6作品。rhythm / neko-punch 等の未登録作品は追加承認・登録・検証後に有効化する。新作が自動的に登録されるわけではない。
+- ゲストプレイは維持する。認証できない場合に登録済みデータをゲストデータで上書きしない。通信断で安全に続行できない保存処理は停止し、状態表示・再試行・復旧手段を提供する。
+- 既存ゲーム、対戦用Firebase、プレイヤーUID、ランキング、観戦、旧端末データを破壊しない。総合管理室の承認なしに共通SDK、Firebase本番ルール、既存データ、料金プラン、他作品を変更しない。
+
+## 2. 開発開始時に必ず読む最新版
+毎回添付する必要はない。GitHub連携でこのファイルの main を取得し、以下の関連仕様と実際のコードを確認する。取得したコミットSHAを開発報告に記載する。取得できない場合は推測で実装せず報告する。
+- [観戦連携規格](./SPECTATE_INTEGRATION.md) / [観戦SDK](./spectate-sdk.js)
+- [クラウドセーブ技術規格](./CLOUD_SAVE_INTEGRATION.md) / [SDK](./cloud-save-sdk.js) / [スロット定義・CASコア](./cloud-save-core.mjs)
+- [プロフィール型アダプター](./cloud-profile-bridge.mjs) / [大容量・ネイティブ保存型アダプター](./cloud-advanced-bridge.mjs)
+- [一括移行レジストリ](./cloud-bulk-legacy.mjs) / [一括移行コア](./cloud-bulk-core.mjs) / [移行済み記録](./cloud-bulk-receipts.mjs) / [共通UI](./cloud-bulk-ui.mjs)
+- [プレイヤー・ランキングSDK](./portal-sdk.js) / [Firebaseルール](./database.rules.json) / [ポータル実装](./index.html)
+- [Phase4b QA記録](./CLOUD_SAVE_PHASE4B_QA.md) / [公開検証](https://github.com/anmilited/nyan-portal/actions)
+古い個別規格・QA文書の Phase、開発ブランチ、公開保留、未実行という記述は当時の記録。現行のリリース状態は本書と最新コード・実行結果で確認する。API・許可される値・DBパスは現行SDKとルールが正本。不整合は総合管理室に報告する。
+
+## 3. 共通プレイヤー認証
+- GitHub Pages の同一オリジン https://anmilited.github.io/ を利用し、Firebaseアプリ名 nyan-portal-player と認証永続化を共有。管理者アプリは使わない。
+- 既存ポータルの4桁ID・ニックネーム・内部Auth UIDを使用。ゲーム独自のIDを新規発行しない。4桁IDや認証トークンをURL、ランキング、観戦、ログ、セーブに含めない。
+- UIDをプレイ開始時に固定し、アカウント切替後の送信は中止。ポータルから戻ったときにプロフィール再取得。登録リンク https://anmilited.github.io/nyan-portal/ を用意する。
+- ゲストと登録済みUIDのセーブは分離する。4桁ID認証は身内運用向けであり、外部大規模公開の強固な認証ではない。
+
+## 4. ランキング
 ```js
 const portal = await import('https://anmilited.github.io/nyan-portal/portal-sdk.js');
-const player = await portal.getPortalPlayer(); // {uid, nickname} または null
-// ゲーム・対局の開始時に player.uid と結果IDを固定・保存
-const resultId = portal.newResultId();
-// 正常終了時。例: にゃんぱず エンドレス
+const player = await portal.getPortalPlayer();
+const resultId = portal.newResultId(); // 開始時に確定しセーブへ保存
+// 正常終了時の例。実際には承認済み game / metric を使う。
 if (player) {
   const r = await portal.submitResult({
     game: 'pazu', metric: 'endless_score',
     value: finalScore, resultId, playerUid: player.uid
   });
-  // status: saved / duplicate / guest_or_changed
+  // saved / duplicate / guest_or_changed
 }
 ```
-- SDK取得・プロフィール取得・送信は try/catch で囲み、エラー時にプレイや既存結果画面を壊さない。ゲストに登録リンク https://anmilited.github.io/nyan-portal/ を表示。ポータルから戻った際は再取得。登録済みならゲーム内のニックネームに自動反映するが既存の対戦ルーム仕様は壊さない。
-- resultId は対局/プレイ/問題ごとに一意。再送時は同じ値を使用。保存データ、リロード復帰、オンラインの複数クライアントによる二重計上に注意。オンライン対局は既存の安定した room/match/round ID として8〜100文字の英数字・ハイフン・アンダースコアに正規化（衝突しないようにする）。各本人が自分の結果だけを送信する。
-- 同じ結果IDを異なる metric に送るのはOK。1つの metric に同じ結果IDを2回送っても二重計上されない。リトライが必要なら同一UIDと結果IDを維持して再送する。アカウントがプレイ中に変われば送信しない。
-- 送信値は整数。勝利/クリア/対局数は1回につき value:1。敗北を勝利として送信しない。キャンセル・途中退出・観戦は勝利・クリア記録の対象外。到達・進捗指標は各ゲームの送信条件に従う。
+- SDK取得・送信をtry/catchで囲み、失敗時に結果画面を破壊しない。同じUID、resultIdで再送。IDは8〜100文字の英数字・ハイフン・アンダースコア。リロード・中断再開で再発行しない。オンライン対局では安定した対局IDを使用し、各本人の結果だけを送信する。
+- 値は整数。勝利・クリア回数は1回ごとに1。敗北、キャンセル、観戦を勝利にしない。到達・進捗指標は承認された送信条件に従う。
+- 旧ローカル記録の移行はランキングイベントの一括送信ではない。過去の結果を新規ランキングに二重計上しない。
+- 新作の game ID、metric、集計方式（最大/最小/合計）、整数範囲、送信条件を企画段階で登録依頼する。最新のSDK・ルール・ランキングカタログの整合を確認。
+
+## 5. リアルタイム観戦
+- 公開初期OFF、明示ON/OFF、停止可能。ソロ/CPUは本人、オンラインは全参加者同意・ホストのみ送信。未登録は公開・観戦不可。公開中のゲームはポータルに掲載。
+- spectate-sdk.js の startBroadcast / update / stop、parseWatchLink / watchBroadcast を使用。観戦リンク ?watch=<session>&host=<uid> は通常ゲーム開始・認証ゲート・セーブ処理より先に分岐し、読取専用UIとする。
+- 公開用の描画状態だけをスキーマ付きで抽出。隠し情報、正解、乱数、未探索情報、手牌、所持品、認証情報、内部セーブ全体を送らない。受信側でも型・サイズ・値を検証。
+- 現行SDKの目安: 変更フレーム最大約1秒に1回、16,000文字上限、20秒メタ更新、90秒の有効期限。開始・終了競合、通信断、公開撤回に対処。観戦者はゲーム操作、対戦参加、保存、得点送信を一切しない。
+- 観戦は現在 jara / pazu / cross / cube / dungeon が登録済み。cubeは魔王進捗、dungeonは探索・ボス戦の簡易描画。hunt等の未対応作品は独自に登録済みと扱わない。新作はモード別に適切な公開範囲を提案し、総合管理室で登録。
+
+## 6. クラウドセーブ・端末間同期（NYAN CLOUD SYNC）
+### 6.1 保存設計
+- ローカルの耐久保存を先に行い、認証済みUID別クラウド領域へ同期。ゲームの状態を毎フレーム送らない。settings、records、進行中run等の小さな独立スロットを設計し、各スロットの容量上限とJSONスキーマ、保存トリガー、復元地点を定義する。
+- 既存のクラウド保存先は cloudSaves/v1/{uid}/{game}/{slot}/{meta,body}。metaはrevision、operationId、schemaVersion、status。bodyは同じmetaとJSON文字列payload。スロットの原子的PUT、revision+1、本人限定、許可リスト、未知フィールド拒否をルールで検証。親パス一括読取・無制限スロット・直接削除は不可。
+- メタだけを確認し、revisionが変化した場合に本体を取得。IndexedDBジャーナル、Web Locks、CAS、操作IDによるACK確認を共通SDKで利用。日時の新旧だけで勝者を決めない。別UIDの書込を禁止する。
+- 有効なセーブは起動・メニュー・再開等の安全地点で適用し、プレイ中のメモリを突然上書きしない。未同期・競合・オフライン・容量超過・認証切替の表示を設ける。confirmed以外を成功扱いしない。
+```js
+const {openCloudSave} = await import('https://anmilited.github.io/nyan-portal/cloud-save-sdk.js');
+const sync = await openCloudSave({game:'cross'}); // 登録済みgameの例
+if (sync) {
+  let s = await sync.hydrate('normal');
+  // hydrateのstatus、record、token、既存の未送信記録を検証してから開始
+  // 実際の保存イベントでのみ、検証済みデータをstageする
+  s = await sync.stage('normal', {
+    expectedToken: s.token, payload: JSON.stringify(validatedGameState),
+    status: 'active'
+  });
+  s = await sync.flush('normal');
+  // synced を確認。pending 等は未確定。終了時は sync.close()
+}
+```
+このコードはAPIの説明であり、起動時に空の初期状態を書き込む実装例ではない。新作のgame/slotを登録するまで openCloudSave は INVALID_GAME 等で拒否する。
+### 6.2 データ整合性
+- 設定、記録、途中再開、解放、報酬を分離して設計。既存ランID・結果IDを維持し、再開・再送で報酬や回数を増殖させない。履歴は一意のイベントIDで重複排除。最大値/最小値/集合の意味が明確な項目だけ自動マージする。旧累計値を安易に加算しない。
+- クリア・死亡・リセット・破棄は小さなtombstone等で確定し、古い端末の状態復活を防ぐ。必要な記録の確定後に終了状態を送信する。複数スロットのクライアント順序制御はサーバーの原子的トランザクションではない。
+- 競合時に無条件上書きしない。元データの保持、バックアップ、明示選択、アーカイブ、復旧の導線を用意。UID、型、範囲、スキーマバージョン、ゲーム固有の整合を検証。Map/Setやシード等のネイティブ表現を維持。
+- 現行オンライン対戦中のルーム状態は既存対戦システムに任せ、クラウドセーブに転送しない。観戦・ランキング待ちキュー・デバッグ・秘密情報・無関係なlocalStorageは保存対象外。
+### 6.3 大容量・無料枠
+- 通常のflushはスロット単位で30秒以上間隔。アダプターは約31秒のデバウンス等でまとめる。確定・終了・明示同期等の必要時だけcritical。クラウドセーブの常時リスナー、ポーリング、1操作1通信を禁止。
+- RESTの silent PUT、メタと本体分離を維持。ローカル大容量保存は可逆圧縮・チェックサム・上限付き展開を検討。現行cube/dungeonの圧縮は端末内の容量対策であり、クラウド通信量を圧縮する仕組みではない。
+- 現行29スロットのバイト上限はCLOUD_SLOTSが正本（dungeon adventure 4,000,000バイト、ネイティブ3,500,000文字、cube maou 1MiB、tombstone 4096バイト等）。新作は実データ最大サイズ・長期イベント履歴・頻度を計測し、上限を勝手に拡大しない。肥大化に備え安全な分割・履歴圧縮を設計。
+- Firebase Spark無料運用を原則とし、既存認証/対戦/観戦/ランキングの通信も含め評価。従来の設計目安はRTDB保存1GB・月間ダウンロード10GB・同時接続100、追加ダウンロード目標1GB/月以内（保証ではない）。最新の契約・使用量はFirebaseコンソールと公式料金ページ https://firebase.google.com/docs/database/usage/billing で確認。Blaze、有料サービス、Cloud Functions、新規プロジェクトを無断導入しない。
+- https://anmilited.github.io/nyan-portal/cloud-sync-usage.html は現在のブラウザ・UIDのJSON通信量の参考値のみ。請求量や全ユーザー合計ではない。正式な使用量はFirebaseコンソールで管理。
+
+## 7. 一括引き継ぎ・正式運用
+- 旧端末からの移行が必要な作品は、個別の保存キー許可リストと変換・検証器を用意し、総合管理室に cloud-bulk-legacy.mjs 登録を依頼する。新作は原則として最初からUID別クラウド保存を設計するので旧データ移行は必要な場合だけ。
+- 現在は6作品の一括引き継ぎをポータル内および一時専用ページで利用できる。同じオリジン・ブラウザの旧データを検出。本人確認後、空のクラウド枠だけ移行し、既存クラウドを上書きしない。元データを削除しない。競合は明示確認。UID・旧スナップショット別のSHA-256移行済み記録を両入口で共有し、再実行を安全にする。
+- 未移行の旧データがある作品は、通常ポータルで引き継ぎを案内し起動を保留。新端末に旧データがなければ同じIDのクラウド保存を読み込む。ポータル内の正式起動リンクは現行6作品で cloud-sync-preview=1 を付ける。直接ブックマークの従来版は同期版とは限らない。新作の正式起動条件は公開時に登録。
+- 一時専用ページ cloud-migration.html は2026-12-07 01:00 JST以降のアクセスをポータルへ転送する設計。ポータル内引き継ぎ機能は維持。初回移行を両入口で繰り返す必要はない。
+
+## 8. 新作開発の標準ワークフロー
+1. 本書と関連仕様・現行コードを読み、企画固有仕様と整合させる。
+2. 開発初期に総合管理室へ連携申請：作品名、game ID、GitHub URL、公開URL、ゲームモード、ランキングmetricと範囲、観戦フレームと非公開項目、保存スロット/上限/頻度/復旧仕様、旧データ有無、無料枠見積。
+3. 個別リポジトリで実装・テスト。未登録の共通機能は明示的な未連携状態で扱い、仮の本番書込や他作品IDの流用をしない。総合管理室がカタログ・SDK・スロット・DBルール・観戦・移行レジストリ等の必要箇所を整合更新する。
+4. 認証/ゲスト/所有者切替、二重送信、通信断/再接続、競合/同時タブ、リロード/中断再開、旧データ移行、容量上限、ランキング・観戦、PC/スマホ実機、無料枠を検証。ボス戦等の長時間進行は終了/報酬/死亡の復旧を重点確認。
+5. Node・Firebase Emulator（demoプロジェクトのみ）・実機のテスト結果を区別して報告する。既存テストは tests/cloud-save-core.test.mjs、tests/cloud-save-phase4b.test.mjs、tests/cloud-bulk-migration.test.mjs、tests/cloud-bulk-receipts.test.mjs と tests/cloud-save-rules.emulator.mjs。新作分を追加。未実施は未実施と明記。
+6. 総合管理室が既存機能への影響と本番ルールとの差分を確認。承認後に必要なルールを管理者が公開し、SDK・ゲーム・ポータルの順序を調整して有効化。既存データを消さない。公開後の障害報告、復旧、ロールバック手段を確保する。
+
+## 9. 現行リリース状態（2026-12-04）
+- 6作品とポータルはmainに反映、クラウド同期の正式ポータル起動と一括移行を導入。ユーザーによるFirebase本番ルール公開と本人端末での引き継ぎ成功の報告あり。Node回帰・Firebase Emulatorの公開前検証は成功。
+- 全ギルメンの端末・最大容量セーブ・実通信量・競合復旧の網羅的な実証は完了していない。実運用で継続確認する。新作は既存作品の成功を理由に自身のテストを省略しない。
+- 本書の更新自体は仕様書のみ。既存ゲームコードやFirebase本番ルールを変更しない。
+
+## 付録 A: 現行ランキング指標・集計規格
+以下は更新直前のGitHub版GAME_INTEGRATION.mdから引き継いだ登録済み指標。追加時は現行SDK/DBルールと照合して更新する。
 ## 指標
 | game | metric | 内容 | 集計 |
 |---|---|---|---|
@@ -86,5 +167,6 @@ if (player) {
 - 保存先 rankingEvents/{game}/{metric}/{uid}/{resultId}。フィールド value, nickname, at。nickname は送信時点の名前で、表示は該当指標の最新記録の名前。4桁IDは含めない。
 - 記録は変更不可・同一キーの再送は重複として扱う。Firebaseルールで本人・指標・値の範囲を検証。ブラウザで計算した得点の真偽までは保証できないので、身内用βとして扱う。外部公開・大規模化時はサーバー検証・レート制限・集計キャッシュが必要。
 - ポータルの database.rules.json をFirebaseコンソールに公開するまでランキングは動作しない。登録・管理者の旧ルールは維持している。
-## 開発室への依頼
-この仕様を読み、自ゲームの実際のコードと終了/結果判定・既存セーブ仕様を確認してから必要な箇所に共通SDKを組み込む。既存データの一括登録は行わず、連携後の新しい記録から開始する。ゲスト・登録済み・途中退出・二重送信・同じIDの再ログインをテスト。ポータル側のFirebaseプロジェクト、ルール、ID管理は変更しない。実装結果とテスト結果を報告する。
+
+## 10. 新規開発室への標準指示
+「HYPER NEET GAMES共通規格 https://github.com/anmilited/nyan-portal/blob/main/GAME_INTEGRATION.md の最新版と参照先をGitHubから読み込み、今回のMASTER_SPEC.mdと整合させて開発してください。共通ID、ランキング、観戦、クラウドセーブ、無料枠対策を初期設計に組み込み、総合管理室への登録依頼とテスト結果を報告してください。未承認の本番ルール変更・他作品改変は行わないでください。」
