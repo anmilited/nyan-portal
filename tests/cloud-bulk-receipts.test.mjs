@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {webcrypto} from 'node:crypto';
+import {assessLegacy,recordReceipt} from '../cloud-bulk-receipts.mjs';
+const digest=async bytes=>new Uint8Array(await webcrypto.subtle.digest('SHA-256',bytes));
+const memory=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)}};
+test('shared receipts are UID-bound, snapshot-specific and never certify blocked data',async()=>{
+ const storage=memory(),uid='u1',row={game:'cube',slot:'records',raw:{unlock:'3'}};
+ storage.setItem('unlock','3');const assess=(uid,rows)=>assessLegacy({storage,uid,rows,digest});
+ assert.equal((await assess(uid,[row])).pending.length,1);
+ assert.equal(await recordReceipt({storage,uid,row,status:'imported',digest}),true);
+ assert.equal((await assess(uid,[row])).pending.length,0);
+ assert.equal((await assess('u2',[row])).pending.length,1);
+ storage.setItem('unlock','4');
+ assert.equal((await assess(uid,[{...row,raw:{unlock:'4'}}])).pending.length,1);
+ assert.equal(await recordReceipt({storage,uid,row,status:'already',digest}),false);
+ assert.equal(await recordReceipt({storage,uid,row:{...row,error:'CORRUPT'},status:'kept',digest}),false);
+ assert.equal((await assess(uid,[])).pending.length,0);
+ const b={game:'hunt',slot:'records',raw:{a:'1'}};storage.setItem('a','1');
+ assert.equal(await recordReceipt({storage,uid,row:b,status:'blocked',digest}),false);
+ assert.equal(await recordReceipt({storage,uid,row:b,status:'kept',digest}),true);
+});
