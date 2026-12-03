@@ -30,7 +30,14 @@ export function createAdvancedStore({game,uid,client,slots,storage,localOnly=[],
   let local=read(slot),s=await client.hydrate(slot);
   if(['offline','unavailable','changed_retry'].includes(s.status)){mark(slot,s.status);return false}
   if(acceptRemote){if(local.dirty)storage.setItem(prefix+'archive:'+slot+':'+uuid(),JSON.stringify(local));s=await client.acceptRemote(slot,s.token);if(s.status!=='synced'){mark(slot,s.status);return false}}
-  else if(s.status==='conflict'){mark(slot,'conflict');return false}
+  else if(s.status==='conflict'&&(!slots[slot].merge||!local.dirty)){mark(slot,'conflict');return false}
+  if(!acceptRemote&&local.dirty&&slots[slot].merge&&(s.status==='conflict'||local.token!==s.token&&!advance(local.token,s)&&s.record)){
+   try{
+    if(s.status==='conflict'){s=await client.acceptRemote(slot,s.token);if(s.status!=='synced'||!s.record){mark(slot,'conflict');return false}}
+    const data=validate(slot,slots[slot].merge(local.data,validate(slot,decode(slot,s.record.payload))));
+    local={...local,data,token:s.token,stamp:uuid(),dirty:true};put(slot,local);mark(slot,'pending');return true;
+   }catch(e){mark(slot,'conflict');return false}
+  }
   if(!acceptRemote&&local.dirty){
    if(local.token!==s.token&&!advance(local.token,s)&&!(local.token===null&&!s.record&&!s.revision)){mark(slot,'conflict');return false}
    put(slot,{...local,token:s.token});mark(slot,'pending');return true;
@@ -64,7 +71,7 @@ export function createAdvancedStore({game,uid,client,slots,storage,localOnly=[],
   tasks.set(slot,job);try{await job}finally{if(tasks.get(slot)===job)tasks.delete(slot)}
  }
  async function prepare(options={}){let ok=true;for(let i=0;i<names.length;i+=3){await Promise.all(names.slice(i,i+3).map(async slot=>{try{if(!await hydrate(slot,options))ok=false}catch{mark(slot,'local_error');ok=false}}))}if(ok)for(const slot of names)if(read(slot).dirty)schedule(slot);return ok}
- return {uid,getItem:k=>keys.has(k)?read(keys.get(k)).data[k]??null:storage.getItem(localOnly.includes(k)?prefix+'local:'+k:k),setItem:(k,v)=>edit(k,String(v)),removeItem:k=>edit(k,null),prepare,flushAll:async(critical=false)=>{for(const slot of names)await flush(slot,critical)},exportData:()=>Object.fromEntries(names.map(slot=>[slot,read(slot).data])),get states(){return Object.fromEntries(states)}};
+ return {uid,getItem:k=>keys.has(k)?read(keys.get(k)).data[k]??null:storage.getItem(localOnly.includes(k)?prefix+'local:'+k:k),setItem:(k,v)=>edit(k,String(v)),removeItem:k=>edit(k,null),prepare,flushAll:async(critical=false)=>{for(const slot of names)await flush(slot,critical);return Object.fromEntries(states)},isConfirmed:slot=>!read(slot).dirty&&['synced','unchanged'].includes(states.get(slot)),exportData:()=>Object.fromEntries(names.map(slot=>[slot,read(slot).data])),get states(){return Object.fromEntries(states)}};
 }
 export async function openAdvancedPreview({game,slots,anchor,localOnly=[],legacyAllowed=true}){
  if(new URLSearchParams(location.search).get('cloud-sync-preview')!=='1')return null;
