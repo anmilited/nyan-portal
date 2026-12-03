@@ -9,6 +9,29 @@ export function downloadMigrationBackup(input){
  a.href=url;a.download=input.game+'-migration-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
+ // Restore is deliberately local-only and non-destructive. Never replace another record.
+export function restoreMigrationBackup({backup,game,uid,storage,legacyKeys,scopedKeys}){
+ if(!backup||backup.format!=='nyan-cloud-migration-backup'||backup.version!==1||backup.game!==game||backup.uid!==uid||!uid)throw Error('BACKUP_OWNER_OR_FORMAT');
+ const entries=[];
+ for(const [name,keys] of [['legacy',legacyKeys],['scoped',scopedKeys]]){
+  const group=backup[name];if(!group||typeof group!=='object'||Array.isArray(group))throw Error('BACKUP_FORMAT');
+  for(const [k,v] of Object.entries(group)){
+   if(!keys.includes(k)||typeof v!=='string'||v.length>12000000)throw Error('BACKUP_KEY_OR_LIMIT');
+   const old=storage.getItem(k);if(old!==null&&old!==v)throw Error('BACKUP_DESTINATION_OCCUPIED');
+   if(old===null)entries.push([k,v]);
+  }
+ }
+ const written=[];try{for(const [k,v] of entries){storage.setItem(k,v);written.push(k)}}catch(e){for(const k of written.reverse())storage.removeItem(k);throw e}
+ return written.length;
+}
+export function chooseMigrationBackup(input){
+ const f=document.createElement('input');f.type='file';f.accept='application/json,.json';
+ f.onchange=async()=>{try{const file=f.files?.[0];if(!file)return;if(file.size>48000000)throw Error('BACKUP_FILE_LIMIT');
+ const backup=JSON.parse(await file.text());const portal=await import('https://anmilited.github.io/nyan-portal/portal-sdk.js');const player=await portal.getPortalPlayer();if(player?.uid!==input.uid)throw Error('BACKUP_OWNER_CHANGED');if(!confirm('同じ共通IDのバックアップを空いている端末保存領域に復元します。既存の記録は上書きしません。続けますか？'))return;
+ const count=restoreMigrationBackup({...input,backup});alert(count+'件の端末データを復元しました。次回起動時にクラウドとの整合を確認します。');location.reload();
+ }catch(e){alert('復元を停止しました。既存データは上書きしていません。 '+e.message)}};f.click();
+}
+
 // Local envelope compression only; the Firebase wire format stays unchanged.
 const PACK_PREFIX='~NYAN-LZ1~', ESC='\uffff', MAX_ENVELOPE=12000000;
 function checksum(s){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return (h>>>0).toString(16).padStart(8,'0')}
@@ -122,6 +145,7 @@ export async function openAdvancedPreview({game,slots,anchor,localOnly=[],legacy
  const btn=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;root.append(b);return b};
  let prepared=false;
  btn('移行前バックアップ',()=>downloadMigrationBackup({game,uid:client.uid,storage:localStorage,legacyKeys:[...Object.values(slots).flatMap(s=>s.keys),...localOnly],scopedKeys:[...Object.keys(slots).map(slot=>'nyan-advanced-v1:'+game+':'+client.uid+':'+slot),...localOnly.map(k=>'nyan-advanced-v1:'+game+':'+client.uid+':local:'+k)]}));
+ btn('バックアップ復元',()=>chooseMigrationBackup({game,uid:client.uid,storage:localStorage,legacyKeys:[...Object.values(slots).flatMap(s=>s.keys),...localOnly],scopedKeys:[...Object.keys(slots).map(slot=>'nyan-advanced-v1:'+game+':'+client.uid+':'+slot),...localOnly.map(k=>'nyan-advanced-v1:'+game+':'+client.uid+':local:'+k)]}));
  btn('端末データを書き出す',()=>{const b=new Blob([JSON.stringify({game,version:1,slots:store.exportData()})],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=game+'-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)});
  const sync=btn('今すぐ保存',()=>{if(prepared)void store.flushAll(true)});sync.disabled=true;
  let ok=false;
