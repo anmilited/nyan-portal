@@ -27,7 +27,7 @@ export function restoreMigrationBackup({backup,game,uid,storage,legacyKeys,scope
 export function chooseMigrationBackup(input){
  const f=document.createElement('input');f.type='file';f.accept='application/json,.json';
  f.onchange=async()=>{try{const file=f.files?.[0];if(!file)return;if(file.size>48000000)throw Error('BACKUP_FILE_LIMIT');
- const backup=JSON.parse(await file.text());if(!confirm('同じ共通IDのバックアップを空いている端末保存領域に復元します。既存の記録は上書きしません。続けますか？'))return;
+ const backup=JSON.parse(await file.text());const portal=await import('https://anmilited.github.io/nyan-portal/portal-sdk.js');const player=await portal.getPortalPlayer();if(player?.uid!==input.uid)throw Error('BACKUP_OWNER_CHANGED');if(!confirm('同じ共通IDのバックアップを空いている端末保存領域に復元します。既存の記録は上書きしません。続けますか？'))return;
  const count=restoreMigrationBackup({...input,backup});alert(count+'件の端末データを復元しました。次回起動時にクラウドとの整合を確認します。');location.reload();
  }catch(e){alert('復元を停止しました。既存データは上書きしていません。 '+e.message)}};f.click();
 }
