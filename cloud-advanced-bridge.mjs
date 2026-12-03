@@ -1,0 +1,75 @@
+// Phase 3c: one native storage envelope per slot, fixed UID, no realtime listener.
+// The native save API remains synchronous; network I/O never blocks a game action.
+export function createAdvancedStore({game,uid,client,slots,storage,clock=Date.now,uuid=()=>crypto.randomUUID(),onStatus=()=>{},timerSet=setTimeout,timerClear=clearTimeout}){
+ const names=Object.keys(slots), keys=new Map();for(const slot of names)for(const k of slots[slot].keys){if(keys.has(k))throw Error('DUPLICATE_KEY');keys.set(k,slot)}
+ const prefix='nyan-advanced-v1:'+game+':'+uid+':',cache=new Map(),timers=new Map(),tasks=new Map(),states=new Map();
+ const encode=(slot,data)=>slots[slot].encode?slots[slot].encode(data):JSON.stringify(data);
+ const decode=(slot,payload)=>slots[slot].decode?slots[slot].decode(payload):JSON.parse(payload);
+ const validate=(slot,data)=>{if(!data||typeof data!=='object'||Array.isArray(data)||Object.keys(data).some(k=>!slots[slot].keys.includes(k)||typeof data[k]!=='string'))throw Error('INVALID_SLOT_DATA');slots[slot].validate(data,uid);return data};
+ const blank=()=>({data:{},dirty:false,token:null,stamp:null});
+ const read=slot=>{if(cache.has(slot))return cache.get(slot);const raw=storage.getItem(prefix+slot);const v=raw===null?blank():JSON.parse(raw);validate(slot,v.data);if(typeof v.dirty!=='boolean')throw Error('INVALID_LOCAL_ENVELOPE');cache.set(slot,v);return v};
+ const put=(slot,v)=>{storage.setItem(prefix+slot,JSON.stringify(v));cache.set(slot,v)};
+ const mark=(slot,status)=>{states.set(slot,status);onStatus({slot,status,states:Object.fromEntries(states)})};
+ const statusOf=(slot,data)=>slots[slot].terminal?.(data)?'tombstone':'active';
+ function schedule(slot){if(timers.has(slot))return;timers.set(slot,timerSet(()=>{timers.delete(slot);void flush(slot)},31000))}
+ function edit(k,value){const slot=keys.get(k);if(!slot){if(value===null)storage.removeItem(k);else storage.setItem(k,value);return}const old=read(slot);if((old.data[k]??null)===value)return;const data={...old.data};if(value===null)delete data[k];else data[k]=String(value);validate(slot,data);put(slot,{...old,data,dirty:true,stamp:uuid()});mark(slot,'pending');if(statusOf(slot,data)==='tombstone'||slots[slot].critical?.(data,k)){void flush(slot,true)}else schedule(slot)}
+ function advance(old,s){if(old===s.token)return true;try{const [rev,base,pending]=JSON.parse(old);const [rr,rb]=JSON.parse(s.token);return !!pending&&!s.pending&&rr===rev+1&&rb===pending}catch{return false}}
+ async function hydrate(slot,{importLegacy=false,acceptRemote=false}={}){
+  let local=read(slot),s=await client.hydrate(slot);
+  if(['offline','unavailable','changed_retry'].includes(s.status)){mark(slot,s.status);return false}
+  if(acceptRemote){if(local.dirty)storage.setItem(prefix+'archive:'+slot+':'+uuid(),JSON.stringify(local));s=await client.acceptRemote(slot,s.token);if(s.status!=='synced'){mark(slot,s.status);return false}}
+  else if(s.status==='conflict'){mark(slot,'conflict');return false}
+  if(!acceptRemote&&local.dirty){
+   if(local.token!==s.token&&!advance(local.token,s)&&!(local.token===null&&!s.record&&!s.revision)){mark(slot,'conflict');return false}
+   put(slot,{...local,token:s.token});mark(slot,'pending');return true;
+  }
+  let data=s.record?validate(slot,decode(slot,s.record.payload)):{};
+  let dirty=!!s.pending;
+  if(importLegacy&&!s.record&&!local.dirty){const legacy={};for(const k of slots[slot].keys){const v=storage.getItem(k);if(v!==null)legacy[k]=v}if(Object.keys(legacy).length){data=validate(slot,legacy);dirty=true}}
+  put(slot,{data,dirty,token:s.token,stamp:uuid()});mark(slot,dirty?'pending':'synced');return true;
+ }
+ async function flush(slot,critical=false){
+  if(tasks.has(slot)){await tasks.get(slot);if(critical&&read(slot).dirty&&states.get(slot)!=='conflict')return flush(slot,false);return}
+  const job=(async()=>{try{
+   let local=read(slot);if(!local.dirty)return;
+   if(states.get(slot)==='conflict')return;
+   if(local.token===null){mark(slot,'unavailable');return}
+   const before=local.stamp;let s=await client.stage(slot,{expectedToken:local.token,payload:encode(slot,local.data),status:statusOf(slot,local.data)});
+   let latest=read(slot);put(slot,{...latest,token:s.token});
+   s=await client.flush(slot,{critical});latest=read(slot);
+   const confirmed=['synced','unchanged'].includes(s.status);
+   put(slot,{...latest,token:s.token,dirty:!confirmed||latest.stamp!==before});
+   mark(slot,confirmed&&latest.stamp!==before?'pending':s.status);
+   if(s.status==='deferred'||confirmed&&latest.stamp!==before)schedule(slot);
+  }catch(e){mark(slot,e.message==='LOCAL_STALE'?'conflict':'local_error')}})();
+  tasks.set(slot,job);try{await job}finally{if(tasks.get(slot)===job)tasks.delete(slot)}
+ }
+ async function prepare(options={}){let ok=true;for(const slot of names){try{if(!await hydrate(slot,options))ok=false}catch{mark(slot,'local_error');ok=false}}if(ok)for(const slot of names)if(read(slot).dirty)schedule(slot);return ok}
+ return {uid,getItem:k=>keys.has(k)?read(keys.get(k)).data[k]??null:storage.getItem(k),setItem:(k,v)=>edit(k,String(v)),removeItem:k=>edit(k,null),prepare,flushAll:async(critical=false)=>{for(const slot of names)await flush(slot,critical)},exportData:()=>Object.fromEntries(names.map(slot=>[slot,read(slot).data])),get states(){return Object.fromEntries(states)}};
+}
+export async function openAdvancedPreview({game,slots,anchor,legacyAllowed=true}){
+ if(new URLSearchParams(location.search).get('cloud-sync-preview')!=='1')return null;
+ const root=document.createElement('div');root.style.cssText='display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;padding:6px';anchor.after(root);
+ const status=document.createElement('span');status.setAttribute('role','status');root.append(status);status.textContent='クラウド同期：認証・保存確認中';
+ const sdk=await import('https://anmilited.github.io/nyan-portal/cloud-save-sdk.js'),client=await sdk.openCloudSave({game});
+ if(!client){status.textContent='クラウド同期には既存の共通IDが必要です。';throw Error('共通IDでログインしてください。')}
+ let release;const lock=await new Promise((resolve,reject)=>navigator.locks.request('nyan-advanced-preview:'+game+':'+client.uid,{ifAvailable:true},async l=>{if(!l){resolve(false);return}resolve(true);await new Promise(r=>release=r)}).catch(reject));
+ if(!lock){client.close();throw Error('同じIDで別タブが起動しています。')}
+ const store=createAdvancedStore({game,uid:client.uid,client,slots,storage:localStorage,onStatus:({states})=>{const v=Object.values(states);status.textContent=v.includes('conflict')?'クラウド同期：競合・端末データ保持中':v.some(x=>['offline','unavailable','local_error'].includes(x))?'クラウド同期：未確認・端末保存':v.some(x=>['pending','deferred','changed_retry'].includes(x))?'クラウド同期：送信待ち':'クラウド同期：確認済み'}});
+ const btn=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;root.append(b);return b};
+ let prepared=false;
+ btn('端末データを書き出す',()=>{const b=new Blob([JSON.stringify({game,version:1,slots:store.exportData()})],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=game+'-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)});
+ const sync=btn('今すぐ保存',()=>{if(prepared)void store.flushAll(true)});sync.disabled=true;
+ let ok=false;
+ try{ok=await store.prepare({importLegacy:legacyAllowed&&Object.values(slots).some(s=>s.keys.some(k=>localStorage.getItem(k)!==null))&&confirm('この端末の旧データが現在のID本人のものなら、空のクラウド保存枠に取り込みます。元データは残します。引き継ぎますか？')})}catch{}
+ if(!ok){
+  status.textContent='クラウド保存を確認できません。旧データや競合を保護するためプレビューを停止しました。';
+  btn('再確認',()=>location.reload());btn('競合を退避してクラウド採用',async()=>{if(confirm('端末の競合データを退避してクラウドを採用しますか？')){if(await store.prepare({acceptRemote:true}))location.reload()}});
+  // Keep this gate and recovery controls alive; never launch on unresolved data.
+  await new Promise(()=>{});
+ }
+ prepared=true;sync.disabled=false;
+ window.addEventListener('online',()=>void store.flushAll());
+ window.addEventListener('pagehide',()=>{void store.flushAll(true);release?.()});
+ return store;
+}
