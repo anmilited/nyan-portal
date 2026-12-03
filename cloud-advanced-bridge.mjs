@@ -1,3 +1,14 @@
+// Local export only. Never upload backup contents or scan unrelated browser storage.
+export function buildMigrationBackup({game,uid,storage,legacyKeys,scopedKeys,now=()=>new Date().toISOString()}){
+ if(!uid||!['jara','pazu','cross','hunt','cube','dungeon'].includes(game))throw Error('BACKUP_OWNER_REQUIRED');
+ const collect=keys=>Object.fromEntries([...new Set(keys)].map(k=>{if(typeof k!=='string'||!k)throw Error('INVALID_BACKUP_KEY');return [k,storage.getItem(k)]}).filter(([,v])=>v!==null));
+ return {format:'nyan-cloud-migration-backup',version:1,game,uid,createdAt:now(),legacy:collect(legacyKeys),scoped:collect(scopedKeys)};
+}
+export function downloadMigrationBackup(input){
+ const backup=buildMigrationBackup(input),blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=input.game+'-migration-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
 // Phase 3c: one native storage envelope per slot, fixed UID, no realtime listener.
 // The native save API remains synchronous; network I/O never blocks a game action.
 export function createAdvancedStore({game,uid,client,slots,storage,localOnly=[],clock=Date.now,uuid=()=>crypto.randomUUID(),onStatus=()=>{},timerSet=setTimeout,timerClear=clearTimeout}){
@@ -26,7 +37,7 @@ export function createAdvancedStore({game,uid,client,slots,storage,localOnly=[],
   }
   let data=s.record?validate(slot,decode(slot,s.record.payload)):{};
   let dirty=!!s.pending;
-  if(importLegacy&&!s.record&&!local.dirty&&local.stamp===null){const legacy={};for(const k of slots[slot].keys){const v=storage.getItem(k);if(v!==null)legacy[k]=v}if(Object.keys(legacy).length){data=validate(slot,legacy);dirty=true}}
+  if(importLegacy&&!s.record&&!local.dirty&&Object.keys(local.data).length===0){const legacy={};for(const k of slots[slot].keys){const v=storage.getItem(k);if(v!==null)legacy[k]=v}if(Object.keys(legacy).length){data=validate(slot,legacy);dirty=true}}
   put(slot,{data,dirty,token:s.token,stamp:uuid()});mark(slot,dirty?'pending':'synced');return true;
  }
  async function flush(slot,critical=false){
@@ -66,12 +77,13 @@ export async function openAdvancedPreview({game,slots,anchor,localOnly=[],legacy
  const store=createAdvancedStore({game,uid:client.uid,client,slots,localOnly,storage:localStorage,onStatus:({states})=>{const v=Object.values(states);status.textContent=v.includes('conflict')?'クラウド同期：競合・端末データ保持中':v.some(x=>['offline','unavailable','local_error'].includes(x))?'クラウド同期：未確認・端末保存':v.some(x=>['pending','deferred','changed_retry'].includes(x))?'クラウド同期：送信待ち':'クラウド同期：確認済み'}});
  const btn=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;root.append(b);return b};
  let prepared=false;
+ btn('移行前バックアップ',()=>downloadMigrationBackup({game,uid:client.uid,storage:localStorage,legacyKeys:[...Object.values(slots).flatMap(s=>s.keys),...localOnly],scopedKeys:[...Object.keys(slots).map(slot=>'nyan-advanced-v1:'+game+':'+client.uid+':'+slot),...localOnly.map(k=>'nyan-advanced-v1:'+game+':'+client.uid+':local:'+k)]}));
  btn('端末データを書き出す',()=>{const b=new Blob([JSON.stringify({game,version:1,slots:store.exportData()})],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=game+'-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)});
  const sync=btn('今すぐ保存',()=>{if(prepared)void store.flushAll(true)});sync.disabled=true;
  let ok=false;
- try{const migrationKey='nyan-advanced-v1:'+game+':'+client.uid+':migration-confirmed';ok=await store.prepare({importLegacy:legacyAllowed&&!localStorage.getItem(migrationKey)&&Object.values(slots).some(s=>s.keys.some(k=>localStorage.getItem(k)!==null))&&confirm('この端末の旧データが現在のID本人のものなら、空のクラウド保存枠に取り込みます。元データは残します。引き継ぎますか？')});if(ok&&Object.values(store.states).every(x=>x==='synced'))localStorage.setItem(migrationKey,'1')}catch{}
+ try{const migrationKey='nyan-advanced-v1:'+game+':'+client.uid+':migration-confirmed';const shouldAsk=legacyAllowed&&!localStorage.getItem(migrationKey)&&Object.values(slots).some(s=>s.keys.some(k=>localStorage.getItem(k)!==null));const importLegacy=shouldAsk&&confirm('この端末の旧データが現在のID本人のものなら、空のクラウド保存枠に取り込みます。元データは残します。引き継ぎますか？');ok=await store.prepare({importLegacy});if(ok&&shouldAsk)localStorage.setItem(migrationKey,importLegacy?'import-staged':'skipped')}catch{}
  if(!ok){
-  status.textContent='クラウド保存を確認できません。旧データや競合を保護するためプレビューを停止しました。';
+  status.textContent='クラウド保存を確認できません。容量不足・競合・通信状態を確認してください。旧データは残しています。';
   btn('再確認',()=>location.reload());btn('競合を退避してクラウド採用',async()=>{if(confirm('端末の競合データを退避してクラウドを採用しますか？')){if(await store.prepare({acceptRemote:true}))location.reload()}});
   // Keep this gate and recovery controls alive; never launch on unresolved data.
   await new Promise(()=>{});
