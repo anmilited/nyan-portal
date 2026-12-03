@@ -19,6 +19,7 @@ export function mountBulkMigration(root){
  const names=Object.fromEntries(Object.keys(GAME_NAMES).map(g=>[g,mk('li',GAME_NAMES[g]+'：確認中',list)]));
  const publish=(phase,blocked=[])=>{const detail={phase,uid:player?.uid??null,blocked:[...new Set(blocked)]};window.nyanBulkGate=detail;window.dispatchEvent(new CustomEvent('nyan-bulk-gate',{detail}))};
  const labels={imported:'移行完了',already:'移行済み',kept:'クラウド保持',blocked:'要確認'};
+ function markAdvancedComplete(uid){for(const game of ['cube','dungeon'])if(complete.some(r=>r.game===game)&&!pending.some(r=>r.game===game))localStorage.setItem('nyan-advanced-v1:'+game+':'+uid+':migration-confirmed','bulk-confirmed')}
  function showRows(){for(const [g,e] of Object.entries(names)){const p=pending.filter(x=>x.game===g),c=complete.filter(x=>x.game===g);e.textContent=GAME_NAMES[g]+'：'+(p.length?p.length+'件 引き継ぎ・確認が必要'+(c.length?' / '+c.length+'件 完了':''):c.length?c.length+'件 引き継ぎ済み':'旧データなし')}}
  async function scan(uid){const all=scanLegacy(localStorage,uid),a=await assessLegacy({storage:localStorage,uid,rows:all});return {rows:all,...a}}
  async function refresh(){
@@ -26,7 +27,7 @@ export function mountBulkMigration(root){
   try{
    const p=await getPortalPlayer();if(id!==epoch)return;player=p;
    if(!p){rows=pending=complete=[];status.textContent='ポータルで既存の4桁IDにログインしてください。';for(const [g,e] of Object.entries(names))e.textContent=GAME_NAMES[g]+'：ログイン待ち';publish('guest');return}
-   const a=await scan(p.uid);if(id!==epoch)return;({rows,pending,complete}=a);showRows();
+   const a=await scan(p.uid);if(id!==epoch)return;({rows,pending,complete}=a);markAdvancedComplete(p.uid);showRows();
    status.textContent=pending.length?'この端末に引き継ぎ可能なプレイデータがあります！ ゲームを始める前に引き継いでください。':complete.length?'この端末の旧データは引き継ぎ済みです。いつもどおり遊べます！':'このブラウザに引き継ぐ旧データはありません。同じIDのクラウドデータは各ゲームで自動読み込みされます。';
    run.disabled=!pending.length;backup.disabled=!rows.length;publish('ready',pending.map(r=>r.game));
   }catch(e){if(id!==epoch)return;status.textContent='保存データを確認できません。再確認してください。';publish('error')}
@@ -58,7 +59,7 @@ export function mountBulkMigration(root){
     let accept=false;
     if(differs.length)accept=confirm('次の作品には端末の旧データと異なるクラウド保存がすでにあります：\n'+[...new Set(differs.map(r=>GAME_NAMES[r.game]))].join('、')+'\nクラウド側を採用して、旧データは端末に残したまま引き継ぎ済みとして扱いますか？ キャンセルすると該当作品は保留されます。');
     for(const r of results){assertOwner();if(r.status==='kept'&&!accept)continue;if(['imported','already','kept'].includes(r.status)){const row=snapshot.find(x=>x.game===r.game&&x.slot===r.slot);await recordReceipt({storage:localStorage,uid,row,status:r.status})}}
-    const done=await scan(uid);assertOwner();({rows,pending,complete}=done);showRows();
+    const done=await scan(uid);assertOwner();({rows,pending,complete}=done);markAdvancedComplete(uid);showRows();
     for(const [g,e] of Object.entries(names)){
      const issues=results.filter(r=>r.game===g&&(r.status==='blocked'||r.status==='kept'&&!accept));
      if(!issues.length)continue;
