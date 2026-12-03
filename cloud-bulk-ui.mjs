@@ -76,7 +76,7 @@ export function mountBulkMigration(root){
   }
  };
  window.addEventListener('nyan-profile-changed',()=>void refresh());
- window.addEventListener('storage',e=>{if(e.key&&(/^nyan|^donjara/.test(e.key)))void refresh()});
+ window.addEventListener('storage',e=>{if(e.key===null||e.key?.startsWith('nyan-bulk-receipts-v1:')||e.key&&/^(donjara-muted$|nyanpazu-muted$|nyanpazu-v1-best-|nyancross-(config|book|bests|save|color-save|demon-save)$|nyan-hunt-v02:|nyan-cube-v01-|nyan-dungeon-(adventure-v1|adventure-fault-v1|progress-v1|audio-v1|bob)$)/.test(e.key))void refresh()});
  window.addEventListener('pageshow',e=>{if(e.persisted)void refresh()});
  window.addEventListener('focus',()=>{if(!running)void refresh()});
  void refresh();
