@@ -27,8 +27,16 @@ export function createCloudSaveCore({uid,game,slots,journal,transport,lock,asser
  }
  return {
   hydrate:slot=>exclusive(slot,async()=>{const r=await read(slot);let m;try{m=await remoteMeta(slot)}catch(e){assertOwner();return state(r,r.loaded?'offline':'unavailable')}return refresh(slot,r,m)}),
-  stage:(slot,{expectedToken,payload,status='active'})=>exclusive(slot,async()=>{validPayload(slot,payload,status);const r=await read(slot);if(!r.loaded)fail('HYDRATE_REQUIRED');if(token(r)!==expectedToken)fail('LOCAL_STALE');const old=r.pending??r.base;if(old?.payload===payload&&old.status===status)return state(r,r.pending?'pending':'unchanged');const pending={revision:(r.base?.revision??0)+1,schemaVersion:1,operationId:uuid(),status,payload};if(!validMeta(pending))fail('INVALID_OPERATION');const next={...r,pending};await save(slot,next);return state(next,'pending')}),
-  flush:(slot,{critical=false}={})=>exclusive(slot,async()=>{let r=await read(slot);if(!r.pending)return state(r,r.loaded?'unchanged':'unavailable');if(!critical&&r.lastAttempt&&clock()-r.lastAttempt<30000)return state(r,'deferred');let m;try{m=await remoteMeta(slot)}catch(e){assertOwner();return state(r,'offline')}if(same(m,r.pending))return refresh(slot,r,m);if(!same(m,r.base))return state(r,'conflict',m);r={...r,lastAttempt:clock()};await save(slot,r);
+  stage:(slot,{expectedToken,payload,status='active'})=>exclusive(slot,async()=>{validPayload(slot,payload,status);let r=await read(slot);if(!r.loaded)fail('HYDRATE_REQUIRED');if(token(r)!==expectedToken)fail('LOCAL_STALE');const old=r.pending??r.base;if(old?.payload===payload&&old.status===status)return state(r,r.pending?'pending':'unchanged');// Resolve an attempted operation before replacing it; the server may have
+  // committed a write whose acknowledgement was lost.
+  if(r.pending&&(r.attempted===r.pending.operationId||r.pending.status==='tombstone')){
+   const m=await remoteMeta(slot);
+   if(same(m,r.pending)){await refresh(slot,r,m);r=await read(slot)}
+   else if(!same(m,r.base))fail('LOCAL_STALE');
+   else if(r.pending.status==='tombstone')fail('TERMINAL_PENDING');
+  }
+  const pending={revision:(r.base?.revision??0)+1,schemaVersion:1,operationId:uuid(),status,payload};if(!validMeta(pending))fail('INVALID_OPERATION');const next={...r,pending,attempted:null};await save(slot,next);return state(next,'pending')}),
+  flush:(slot,{critical=false}={})=>exclusive(slot,async()=>{let r=await read(slot);if(!r.pending)return state(r,r.loaded?'unchanged':'unavailable');if(!critical&&r.lastAttempt&&clock()-r.lastAttempt<30000)return state(r,'deferred');let m;try{m=await remoteMeta(slot)}catch(e){assertOwner();return state(r,'offline')}if(same(m,r.pending))return refresh(slot,r,m);if(!same(m,r.base))return state(r,'conflict',m);r={...r,lastAttempt:clock(),attempted:r.pending.operationId};await save(slot,r);
    try{await transport.write(slot,r.pending);assertOwner()}catch(e){assertOwner();try{m=await remoteMeta(slot);if(same(m,r.pending))return refresh(slot,r,m);if(!same(m,r.base))return state(r,'conflict',m)}catch{assertOwner()}return state(r,'pending')}
    const next={...r,base:r.pending,pending:null};await save(slot,next);return state(next,'synced');
   }),
