@@ -37,7 +37,7 @@ export function createAdvancedStore({game,uid,client,slots,storage,localOnly=[],
   }
   let data=s.record?validate(slot,decode(slot,s.record.payload)):{};
   let dirty=!!s.pending;
-  if(importLegacy&&!s.record&&!local.dirty&&Object.keys(local.data).length===0){const legacy={};for(const k of slots[slot].keys){const v=storage.getItem(k);if(v!==null)legacy[k]=v}if(Object.keys(legacy).length){data=validate(slot,legacy);dirty=true}}
+  if(importLegacy&&!s.record&&!local.dirty&&Object.keys(local.data).length===0){if(slot==='adventure'&&localOnly.some(k=>storage.getItem(k)!==null))throw Error('LEGACY_SAVE_FAULT');const legacy={};for(const k of slots[slot].keys){const v=storage.getItem(k);if(v!==null)legacy[k]=v}if(Object.keys(legacy).length){data=validate(slot,legacy);dirty=true}}
   put(slot,{data,dirty,token:s.token,stamp:uuid()});mark(slot,dirty?'pending':'synced');return true;
  }
  async function flush(slot,critical=false){
