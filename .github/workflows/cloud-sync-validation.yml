@@ -20,7 +20,7 @@ jobs:
           distribution: temurin
           java-version: '21'
       - name: Core and migration tests
-        run: node --test tests/cloud-save-core.test.mjs tests/cloud-save-phase4b.test.mjs
+        run: node --test tests/cloud-save-core.test.mjs tests/cloud-save-phase4b.test.mjs tests/cloud-bulk-migration.test.mjs tests/cloud-bulk-receipts.test.mjs
       - name: Install test-only dependencies
         run: npm install --no-save --no-package-lock firebase@11 @firebase/rules-unit-testing@4 firebase-tools@14
       - name: Local demo emulator only
