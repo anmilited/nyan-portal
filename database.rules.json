@@ -113,6 +113,1416 @@
           }
         }
       }
+    },
+    "cloudSaves": {
+      "v1": {
+        "$uid": {
+          "jara": {
+            "settings": {
+              ".write": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid' && newData.exists() && ((!data.exists() && newData.child('meta').child('revision').val() === 1) || (data.exists() && newData.child('meta').child('revision').val() === data.child('meta').child('revision').val() + 1 && newData.child('meta').child('operationId').val() !== data.child('meta').child('operationId').val()))",
+              ".validate": "newData.hasChildren(['meta','body']) && newData.child('meta').child('revision').val() === newData.child('body').child('revision').val() && newData.child('meta').child('schemaVersion').val() === newData.child('body').child('schemaVersion').val() && newData.child('meta').child('operationId').val() === newData.child('body').child('operationId').val() && newData.child('meta').child('status').val() === newData.child('body').child('status').val()",
+              "meta": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "body": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status','payload'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "payload": {
+                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16384 && (newData.parent().child('status').val() !== 'tombstone' || newData.val().length <= 4096)"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "pazu": {
+            "settings": {
+              ".write": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid' && newData.exists() && ((!data.exists() && newData.child('meta').child('revision').val() === 1) || (data.exists() && newData.child('meta').child('revision').val() === data.child('meta').child('revision').val() + 1 && newData.child('meta').child('operationId').val() !== data.child('meta').child('operationId').val()))",
+              ".validate": "newData.hasChildren(['meta','body']) && newData.child('meta').child('revision').val() === newData.child('body').child('revision').val() && newData.child('meta').child('schemaVersion').val() === newData.child('body').child('schemaVersion').val() && newData.child('meta').child('operationId').val() === newData.child('body').child('operationId').val() && newData.child('meta').child('status').val() === newData.child('body').child('status').val()",
+              "meta": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "body": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status','payload'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "payload": {
+                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16384 && (newData.parent().child('status').val() !== 'tombstone' || newData.val().length <= 4096)"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "records": {
+              ".write": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid' && newData.exists() && ((!data.exists() && newData.child('meta').child('revision').val() === 1) || (data.exists() && newData.child('meta').child('revision').val() === data.child('meta').child('revision').val() + 1 && newData.child('meta').child('operationId').val() !== data.child('meta').child('operationId').val()))",
+              ".validate": "newData.hasChildren(['meta','body']) && newData.child('meta').child('revision').val() === newData.child('body').child('revision').val() && newData.child('meta').child('schemaVersion').val() === newData.child('body').child('schemaVersion').val() && newData.child('meta').child('operationId').val() === newData.child('body').child('operationId').val() && newData.child('meta').child('status').val() === newData.child('body').child('status').val()",
+              "meta": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "body": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status','payload'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "payload": {
+                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 131072 && (newData.parent().child('status').val() !== 'tombstone' || newData.val().length <= 4096)"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "run": {
+              ".write": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid' && newData.exists() && ((!data.exists() && newData.child('meta').child('revision').val() === 1) || (data.exists() && newData.child('meta').child('revision').val() === data.child('meta').child('revision').val() + 1 && newData.child('meta').child('operationId').val() !== data.child('meta').child('operationId').val()))",
+              ".validate": "newData.hasChildren(['meta','body']) && newData.child('meta').child('revision').val() === newData.child('body').child('revision').val() && newData.child('meta').child('schemaVersion').val() === newData.child('body').child('schemaVersion').val() && newData.child('meta').child('operationId').val() === newData.child('body').child('operationId').val() && newData.child('meta').child('status').val() === newData.child('body').child('status').val()",
+              "meta": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "body": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status','payload'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "payload": {
+                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 262144 && (newData.parent().child('status').val() !== 'tombstone' || newData.val().length <= 4096)"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "cross": {
+            "settings": {
+              ".write": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid' && newData.exists() && ((!data.exists() && newData.child('meta').child('revision').val() === 1) || (data.exists() && newData.child('meta').child('revision').val() === data.child('meta').child('revision').val() + 1 && newData.child('meta').child('operationId').val() !== data.child('meta').child('operationId').val()))",
+              ".validate": "newData.hasChildren(['meta','body']) && newData.child('meta').child('revision').val() === newData.child('body').child('revision').val() && newData.child('meta').child('schemaVersion').val() === newData.child('body').child('schemaVersion').val() && newData.child('meta').child('operationId').val() === newData.child('body').child('operationId').val() && newData.child('meta').child('status').val() === newData.child('body').child('status').val()",
+              "meta": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "body": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status','payload'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "payload": {
+                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16384 && (newData.parent().child('status').val() !== 'tombstone' || newData.val().length <= 4096)"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "records": {
+              ".write": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid' && newData.exists() && ((!data.exists() && newData.child('meta').child('revision').val() === 1) || (data.exists() && newData.child('meta').child('revision').val() === data.child('meta').child('revision').val() + 1 && newData.child('meta').child('operationId').val() !== data.child('meta').child('operationId').val()))",
+              ".validate": "newData.hasChildren(['meta','body']) && newData.child('meta').child('revision').val() === newData.child('body').child('revision').val() && newData.child('meta').child('schemaVersion').val() === newData.child('body').child('schemaVersion').val() && newData.child('meta').child('operationId').val() === newData.child('body').child('operationId').val() && newData.child('meta').child('status').val() === newData.child('body').child('status').val()",
+              "meta": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "body": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status','payload'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "payload": {
+                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 524288 && (newData.parent().child('status').val() !== 'tombstone' || newData.val().length <= 4096)"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "normal": {
+              ".write": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid' && newData.exists() && ((!data.exists() && newData.child('meta').child('revision').val() === 1) || (data.exists() && newData.child('meta').child('revision').val() === data.child('meta').child('revision').val() + 1 && newData.child('meta').child('operationId').val() !== data.child('meta').child('operationId').val()))",
+              ".validate": "newData.hasChildren(['meta','body']) && newData.child('meta').child('revision').val() === newData.child('body').child('revision').val() && newData.child('meta').child('schemaVersion').val() === newData.child('body').child('schemaVersion').val() && newData.child('meta').child('operationId').val() === newData.child('body').child('operationId').val() && newData.child('meta').child('status').val() === newData.child('body').child('status').val()",
+              "meta": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "body": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status','payload'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "payload": {
+                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 262144 && (newData.parent().child('status').val() !== 'tombstone' || newData.val().length <= 4096)"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "color": {
+              ".write": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid' && newData.exists() && ((!data.exists() && newData.child('meta').child('revision').val() === 1) || (data.exists() && newData.child('meta').child('revision').val() === data.child('meta').child('revision').val() + 1 && newData.child('meta').child('operationId').val() !== data.child('meta').child('operationId').val()))",
+              ".validate": "newData.hasChildren(['meta','body']) && newData.child('meta').child('revision').val() === newData.child('body').child('revision').val() && newData.child('meta').child('schemaVersion').val() === newData.child('body').child('schemaVersion').val() && newData.child('meta').child('operationId').val() === newData.child('body').child('operationId').val() && newData.child('meta').child('status').val() === newData.child('body').child('status').val()",
+              "meta": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "body": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status','payload'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "payload": {
+                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 262144 && (newData.parent().child('status').val() !== 'tombstone' || newData.val().length <= 4096)"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "demon": {
+              ".write": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid' && newData.exists() && ((!data.exists() && newData.child('meta').child('revision').val() === 1) || (data.exists() && newData.child('meta').child('revision').val() === data.child('meta').child('revision').val() + 1 && newData.child('meta').child('operationId').val() !== data.child('meta').child('operationId').val()))",
+              ".validate": "newData.hasChildren(['meta','body']) && newData.child('meta').child('revision').val() === newData.child('body').child('revision').val() && newData.child('meta').child('schemaVersion').val() === newData.child('body').child('schemaVersion').val() && newData.child('meta').child('operationId').val() === newData.child('body').child('operationId').val() && newData.child('meta').child('status').val() === newData.child('body').child('status').val()",
+              "meta": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "body": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status','payload'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "payload": {
+                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 262144 && (newData.parent().child('status').val() !== 'tombstone' || newData.val().length <= 4096)"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "hunt": {
+            "settings": {
+              ".write": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid' && newData.exists() && ((!data.exists() && newData.child('meta').child('revision').val() === 1) || (data.exists() && newData.child('meta').child('revision').val() === data.child('meta').child('revision').val() + 1 && newData.child('meta').child('operationId').val() !== data.child('meta').child('operationId').val()))",
+              ".validate": "newData.hasChildren(['meta','body']) && newData.child('meta').child('revision').val() === newData.child('body').child('revision').val() && newData.child('meta').child('schemaVersion').val() === newData.child('body').child('schemaVersion').val() && newData.child('meta').child('operationId').val() === newData.child('body').child('operationId').val() && newData.child('meta').child('status').val() === newData.child('body').child('status').val()",
+              "meta": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "body": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status','payload'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "payload": {
+                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16384 && (newData.parent().child('status').val() !== 'tombstone' || newData.val().length <= 4096)"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "records": {
+              ".write": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid' && newData.exists() && ((!data.exists() && newData.child('meta').child('revision').val() === 1) || (data.exists() && newData.child('meta').child('revision').val() === data.child('meta').child('revision').val() + 1 && newData.child('meta').child('operationId').val() !== data.child('meta').child('operationId').val()))",
+              ".validate": "newData.hasChildren(['meta','body']) && newData.child('meta').child('revision').val() === newData.child('body').child('revision').val() && newData.child('meta').child('schemaVersion').val() === newData.child('body').child('schemaVersion').val() && newData.child('meta').child('operationId').val() === newData.child('body').child('operationId').val() && newData.child('meta').child('status').val() === newData.child('body').child('status').val()",
+              "meta": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "body": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status','payload'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "payload": {
+                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 262144 && (newData.parent().child('status').val() !== 'tombstone' || newData.val().length <= 4096)"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "run": {
+              ".write": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid' && newData.exists() && ((!data.exists() && newData.child('meta').child('revision').val() === 1) || (data.exists() && newData.child('meta').child('revision').val() === data.child('meta').child('revision').val() + 1 && newData.child('meta').child('operationId').val() !== data.child('meta').child('operationId').val()))",
+              ".validate": "newData.hasChildren(['meta','body']) && newData.child('meta').child('revision').val() === newData.child('body').child('revision').val() && newData.child('meta').child('schemaVersion').val() === newData.child('body').child('schemaVersion').val() && newData.child('meta').child('operationId').val() === newData.child('body').child('operationId').val() && newData.child('meta').child('status').val() === newData.child('body').child('status').val()",
+              "meta": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "body": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status','payload'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "payload": {
+                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 262144 && (newData.parent().child('status').val() !== 'tombstone' || newData.val().length <= 4096)"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "cube": {
+            "settings": {
+              ".write": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid' && newData.exists() && ((!data.exists() && newData.child('meta').child('revision').val() === 1) || (data.exists() && newData.child('meta').child('revision').val() === data.child('meta').child('revision').val() + 1 && newData.child('meta').child('operationId').val() !== data.child('meta').child('operationId').val()))",
+              ".validate": "newData.hasChildren(['meta','body']) && newData.child('meta').child('revision').val() === newData.child('body').child('revision').val() && newData.child('meta').child('schemaVersion').val() === newData.child('body').child('schemaVersion').val() && newData.child('meta').child('operationId').val() === newData.child('body').child('operationId').val() && newData.child('meta').child('status').val() === newData.child('body').child('status').val()",
+              "meta": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "body": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status','payload'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "payload": {
+                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16384 && (newData.parent().child('status').val() !== 'tombstone' || newData.val().length <= 4096)"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "records": {
+              ".write": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid' && newData.exists() && ((!data.exists() && newData.child('meta').child('revision').val() === 1) || (data.exists() && newData.child('meta').child('revision').val() === data.child('meta').child('revision').val() + 1 && newData.child('meta').child('operationId').val() !== data.child('meta').child('operationId').val()))",
+              ".validate": "newData.hasChildren(['meta','body']) && newData.child('meta').child('revision').val() === newData.child('body').child('revision').val() && newData.child('meta').child('schemaVersion').val() === newData.child('body').child('schemaVersion').val() && newData.child('meta').child('operationId').val() === newData.child('body').child('operationId').val() && newData.child('meta').child('status').val() === newData.child('body').child('status').val()",
+              "meta": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "body": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status','payload'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "payload": {
+                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 131072 && (newData.parent().child('status').val() !== 'tombstone' || newData.val().length <= 4096)"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "tutorial": {
+              ".write": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid' && newData.exists() && ((!data.exists() && newData.child('meta').child('revision').val() === 1) || (data.exists() && newData.child('meta').child('revision').val() === data.child('meta').child('revision').val() + 1 && newData.child('meta').child('operationId').val() !== data.child('meta').child('operationId').val()))",
+              ".validate": "newData.hasChildren(['meta','body']) && newData.child('meta').child('revision').val() === newData.child('body').child('revision').val() && newData.child('meta').child('schemaVersion').val() === newData.child('body').child('schemaVersion').val() && newData.child('meta').child('operationId').val() === newData.child('body').child('operationId').val() && newData.child('meta').child('status').val() === newData.child('body').child('status').val()",
+              "meta": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "body": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status','payload'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "payload": {
+                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 262144 && (newData.parent().child('status').val() !== 'tombstone' || newData.val().length <= 4096)"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "maou": {
+              ".write": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid' && newData.exists() && ((!data.exists() && newData.child('meta').child('revision').val() === 1) || (data.exists() && newData.child('meta').child('revision').val() === data.child('meta').child('revision').val() + 1 && newData.child('meta').child('operationId').val() !== data.child('meta').child('operationId').val()))",
+              ".validate": "newData.hasChildren(['meta','body']) && newData.child('meta').child('revision').val() === newData.child('body').child('revision').val() && newData.child('meta').child('schemaVersion').val() === newData.child('body').child('schemaVersion').val() && newData.child('meta').child('operationId').val() === newData.child('body').child('operationId').val() && newData.child('meta').child('status').val() === newData.child('body').child('status').val()",
+              "meta": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "body": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status','payload'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "payload": {
+                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 1048576 && (newData.parent().child('status').val() !== 'tombstone' || newData.val().length <= 4096)"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "practice-1": {
+              ".write": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid' && newData.exists() && ((!data.exists() && newData.child('meta').child('revision').val() === 1) || (data.exists() && newData.child('meta').child('revision').val() === data.child('meta').child('revision').val() + 1 && newData.child('meta').child('operationId').val() !== data.child('meta').child('operationId').val()))",
+              ".validate": "newData.hasChildren(['meta','body']) && newData.child('meta').child('revision').val() === newData.child('body').child('revision').val() && newData.child('meta').child('schemaVersion').val() === newData.child('body').child('schemaVersion').val() && newData.child('meta').child('operationId').val() === newData.child('body').child('operationId').val() && newData.child('meta').child('status').val() === newData.child('body').child('status').val()",
+              "meta": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "body": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status','payload'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "payload": {
+                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 262144 && (newData.parent().child('status').val() !== 'tombstone' || newData.val().length <= 4096)"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "practice-2": {
+              ".write": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid' && newData.exists() && ((!data.exists() && newData.child('meta').child('revision').val() === 1) || (data.exists() && newData.child('meta').child('revision').val() === data.child('meta').child('revision').val() + 1 && newData.child('meta').child('operationId').val() !== data.child('meta').child('operationId').val()))",
+              ".validate": "newData.hasChildren(['meta','body']) && newData.child('meta').child('revision').val() === newData.child('body').child('revision').val() && newData.child('meta').child('schemaVersion').val() === newData.child('body').child('schemaVersion').val() && newData.child('meta').child('operationId').val() === newData.child('body').child('operationId').val() && newData.child('meta').child('status').val() === newData.child('body').child('status').val()",
+              "meta": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "body": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status','payload'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "payload": {
+                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 262144 && (newData.parent().child('status').val() !== 'tombstone' || newData.val().length <= 4096)"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "practice-3": {
+              ".write": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid' && newData.exists() && ((!data.exists() && newData.child('meta').child('revision').val() === 1) || (data.exists() && newData.child('meta').child('revision').val() === data.child('meta').child('revision').val() + 1 && newData.child('meta').child('operationId').val() !== data.child('meta').child('operationId').val()))",
+              ".validate": "newData.hasChildren(['meta','body']) && newData.child('meta').child('revision').val() === newData.child('body').child('revision').val() && newData.child('meta').child('schemaVersion').val() === newData.child('body').child('schemaVersion').val() && newData.child('meta').child('operationId').val() === newData.child('body').child('operationId').val() && newData.child('meta').child('status').val() === newData.child('body').child('status').val()",
+              "meta": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "body": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status','payload'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "payload": {
+                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 262144 && (newData.parent().child('status').val() !== 'tombstone' || newData.val().length <= 4096)"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "practice-4": {
+              ".write": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid' && newData.exists() && ((!data.exists() && newData.child('meta').child('revision').val() === 1) || (data.exists() && newData.child('meta').child('revision').val() === data.child('meta').child('revision').val() + 1 && newData.child('meta').child('operationId').val() !== data.child('meta').child('operationId').val()))",
+              ".validate": "newData.hasChildren(['meta','body']) && newData.child('meta').child('revision').val() === newData.child('body').child('revision').val() && newData.child('meta').child('schemaVersion').val() === newData.child('body').child('schemaVersion').val() && newData.child('meta').child('operationId').val() === newData.child('body').child('operationId').val() && newData.child('meta').child('status').val() === newData.child('body').child('status').val()",
+              "meta": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "body": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status','payload'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "payload": {
+                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 262144 && (newData.parent().child('status').val() !== 'tombstone' || newData.val().length <= 4096)"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "practice-5": {
+              ".write": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid' && newData.exists() && ((!data.exists() && newData.child('meta').child('revision').val() === 1) || (data.exists() && newData.child('meta').child('revision').val() === data.child('meta').child('revision').val() + 1 && newData.child('meta').child('operationId').val() !== data.child('meta').child('operationId').val()))",
+              ".validate": "newData.hasChildren(['meta','body']) && newData.child('meta').child('revision').val() === newData.child('body').child('revision').val() && newData.child('meta').child('schemaVersion').val() === newData.child('body').child('schemaVersion').val() && newData.child('meta').child('operationId').val() === newData.child('body').child('operationId').val() && newData.child('meta').child('status').val() === newData.child('body').child('status').val()",
+              "meta": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "body": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status','payload'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "payload": {
+                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 262144 && (newData.parent().child('status').val() !== 'tombstone' || newData.val().length <= 4096)"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "practice-6": {
+              ".write": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid' && newData.exists() && ((!data.exists() && newData.child('meta').child('revision').val() === 1) || (data.exists() && newData.child('meta').child('revision').val() === data.child('meta').child('revision').val() + 1 && newData.child('meta').child('operationId').val() !== data.child('meta').child('operationId').val()))",
+              ".validate": "newData.hasChildren(['meta','body']) && newData.child('meta').child('revision').val() === newData.child('body').child('revision').val() && newData.child('meta').child('schemaVersion').val() === newData.child('body').child('schemaVersion').val() && newData.child('meta').child('operationId').val() === newData.child('body').child('operationId').val() && newData.child('meta').child('status').val() === newData.child('body').child('status').val()",
+              "meta": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "body": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status','payload'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "payload": {
+                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 262144 && (newData.parent().child('status').val() !== 'tombstone' || newData.val().length <= 4096)"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "practice-7": {
+              ".write": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid' && newData.exists() && ((!data.exists() && newData.child('meta').child('revision').val() === 1) || (data.exists() && newData.child('meta').child('revision').val() === data.child('meta').child('revision').val() + 1 && newData.child('meta').child('operationId').val() !== data.child('meta').child('operationId').val()))",
+              ".validate": "newData.hasChildren(['meta','body']) && newData.child('meta').child('revision').val() === newData.child('body').child('revision').val() && newData.child('meta').child('schemaVersion').val() === newData.child('body').child('schemaVersion').val() && newData.child('meta').child('operationId').val() === newData.child('body').child('operationId').val() && newData.child('meta').child('status').val() === newData.child('body').child('status').val()",
+              "meta": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "body": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status','payload'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "payload": {
+                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 262144 && (newData.parent().child('status').val() !== 'tombstone' || newData.val().length <= 4096)"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "practice-8": {
+              ".write": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid' && newData.exists() && ((!data.exists() && newData.child('meta').child('revision').val() === 1) || (data.exists() && newData.child('meta').child('revision').val() === data.child('meta').child('revision').val() + 1 && newData.child('meta').child('operationId').val() !== data.child('meta').child('operationId').val()))",
+              ".validate": "newData.hasChildren(['meta','body']) && newData.child('meta').child('revision').val() === newData.child('body').child('revision').val() && newData.child('meta').child('schemaVersion').val() === newData.child('body').child('schemaVersion').val() && newData.child('meta').child('operationId').val() === newData.child('body').child('operationId').val() && newData.child('meta').child('status').val() === newData.child('body').child('status').val()",
+              "meta": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "body": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status','payload'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "payload": {
+                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 262144 && (newData.parent().child('status').val() !== 'tombstone' || newData.val().length <= 4096)"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "practice-9": {
+              ".write": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid' && newData.exists() && ((!data.exists() && newData.child('meta').child('revision').val() === 1) || (data.exists() && newData.child('meta').child('revision').val() === data.child('meta').child('revision').val() + 1 && newData.child('meta').child('operationId').val() !== data.child('meta').child('operationId').val()))",
+              ".validate": "newData.hasChildren(['meta','body']) && newData.child('meta').child('revision').val() === newData.child('body').child('revision').val() && newData.child('meta').child('schemaVersion').val() === newData.child('body').child('schemaVersion').val() && newData.child('meta').child('operationId').val() === newData.child('body').child('operationId').val() && newData.child('meta').child('status').val() === newData.child('body').child('status').val()",
+              "meta": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "body": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status','payload'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "payload": {
+                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 262144 && (newData.parent().child('status').val() !== 'tombstone' || newData.val().length <= 4096)"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "practice-10": {
+              ".write": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid' && newData.exists() && ((!data.exists() && newData.child('meta').child('revision').val() === 1) || (data.exists() && newData.child('meta').child('revision').val() === data.child('meta').child('revision').val() + 1 && newData.child('meta').child('operationId').val() !== data.child('meta').child('operationId').val()))",
+              ".validate": "newData.hasChildren(['meta','body']) && newData.child('meta').child('revision').val() === newData.child('body').child('revision').val() && newData.child('meta').child('schemaVersion').val() === newData.child('body').child('schemaVersion').val() && newData.child('meta').child('operationId').val() === newData.child('body').child('operationId').val() && newData.child('meta').child('status').val() === newData.child('body').child('status').val()",
+              "meta": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "body": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status','payload'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "payload": {
+                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 262144 && (newData.parent().child('status').val() !== 'tombstone' || newData.val().length <= 4096)"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "dungeon": {
+            "settings": {
+              ".write": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid' && newData.exists() && ((!data.exists() && newData.child('meta').child('revision').val() === 1) || (data.exists() && newData.child('meta').child('revision').val() === data.child('meta').child('revision').val() + 1 && newData.child('meta').child('operationId').val() !== data.child('meta').child('operationId').val()))",
+              ".validate": "newData.hasChildren(['meta','body']) && newData.child('meta').child('revision').val() === newData.child('body').child('revision').val() && newData.child('meta').child('schemaVersion').val() === newData.child('body').child('schemaVersion').val() && newData.child('meta').child('operationId').val() === newData.child('body').child('operationId').val() && newData.child('meta').child('status').val() === newData.child('body').child('status').val()",
+              "meta": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "body": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status','payload'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "payload": {
+                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16384 && (newData.parent().child('status').val() !== 'tombstone' || newData.val().length <= 4096)"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "records": {
+              ".write": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid' && newData.exists() && ((!data.exists() && newData.child('meta').child('revision').val() === 1) || (data.exists() && newData.child('meta').child('revision').val() === data.child('meta').child('revision').val() + 1 && newData.child('meta').child('operationId').val() !== data.child('meta').child('operationId').val()))",
+              ".validate": "newData.hasChildren(['meta','body']) && newData.child('meta').child('revision').val() === newData.child('body').child('revision').val() && newData.child('meta').child('schemaVersion').val() === newData.child('body').child('schemaVersion').val() && newData.child('meta').child('operationId').val() === newData.child('body').child('operationId').val() && newData.child('meta').child('status').val() === newData.child('body').child('status').val()",
+              "meta": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "body": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status','payload'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "payload": {
+                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 524288 && (newData.parent().child('status').val() !== 'tombstone' || newData.val().length <= 4096)"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "adventure": {
+              ".write": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid' && newData.exists() && ((!data.exists() && newData.child('meta').child('revision').val() === 1) || (data.exists() && newData.child('meta').child('revision').val() === data.child('meta').child('revision').val() + 1 && newData.child('meta').child('operationId').val() !== data.child('meta').child('operationId').val()))",
+              ".validate": "newData.hasChildren(['meta','body']) && newData.child('meta').child('revision').val() === newData.child('body').child('revision').val() && newData.child('meta').child('schemaVersion').val() === newData.child('body').child('schemaVersion').val() && newData.child('meta').child('operationId').val() === newData.child('body').child('operationId').val() && newData.child('meta').child('status').val() === newData.child('body').child('status').val()",
+              "meta": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "body": {
+                ".read": "auth != null && auth.uid === $uid && root.child('players').child($uid).exists() && auth.token.email === 'p' + root.child('players').child($uid).child('id').val() + '@players.nyan-portal.invalid'",
+                ".validate": "newData.hasChildren(['revision','schemaVersion','operationId','status','payload'])",
+                "revision": {
+                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 9007199254740991"
+                },
+                "schemaVersion": {
+                  ".validate": "newData.isNumber() && newData.val() === 1"
+                },
+                "operationId": {
+                  ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{8,100}$/)"
+                },
+                "status": {
+                  ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'tombstone')"
+                },
+                "payload": {
+                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 3500000 && (newData.parent().child('status').val() !== 'tombstone' || newData.val().length <= 4096)"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
