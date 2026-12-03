@@ -1,5 +1,5 @@
 // Small profile-slot adapter for Phase 3a. No background polling, no raw storage scan.
-export function createProfileSlot({game,slot,storage,load,normalize,defaults,legacy,merge=null,onState=()=>{},clock=Date.now,uuid=()=>crypto.randomUUID()}){
+export function createProfileSlot({game,slot,storage,load,normalize,defaults,legacy,merge=null,beforeStage=null,onState=()=>{},clock=Date.now,uuid=()=>crypto.randomUUID()}){
  const prefix=`nyan-cloud-profile-v1:${game}:${slot}:`;
  let uid=null,client=null,busy=null,timer=null,epoch=0,lastCheck=-Infinity;
  const key=u=>prefix+u;
@@ -24,7 +24,7 @@ export function createProfileSlot({game,slot,storage,load,normalize,defaults,leg
   clear();const u=uid,e=epoch;lastCheck=clock();const current=()=>uid===u&&epoch===e;
   const job=(async()=>{
    try{
-    if(!client){const m=await load();const c=await m.openCloudSave({game});if(!current()||!c||c.uid!==u){c?.close();return}client=c}
+    if(!client){const m=await load();const c=await m.openCloudSave({game});if(!current()||!c||c.uid!==u){c?.close();if(current())notify('unavailable');return}client=c}
     if(!valid())return;
     let s=await client.hydrate(slot);if(!current())return;
     if(['offline','unavailable','changed_retry'].includes(s.status)){notify(s.status);return}
@@ -58,6 +58,7 @@ export function createProfileSlot({game,slot,storage,load,normalize,defaults,leg
       else{notify('conflict');return}
      }
      const barrier=local.barriers?.[0],before=barrier?.stamp??local.stamp,value=barrier?null:local.value;
+     if(beforeStage&&!await beforeStage({value,owner:u})){if(current())notify('pending');return}if(!current())return;
      try{s=await client.stage(slot,{expectedToken:s.token,payload:JSON.stringify(value),status:value===null?'tombstone':'active'})}catch(e){if(e.message!=='TERMINAL_PENDING')throw e;s=await client.flush(slot,{critical:true});if(!current())return;const latest=read(u);if(latest)write(u,{...latest,token:s.token});notify(s.status);if(['synced','unchanged'].includes(s.status))schedule();return}if(!current())return;
      let latest=read(u);if(latest?.stamp===before)write(u,{...latest,token:s.token});
      s=await client.flush(slot,{critical:critical||!!barrier});if(!current())return;
@@ -65,7 +66,7 @@ export function createProfileSlot({game,slot,storage,load,normalize,defaults,leg
      const confirmed=['synced','unchanged'].includes(s.status);if(latest){const remaining=confirmed&&barrier?(latest.barriers??[]).filter(x=>x.stamp!==barrier.stamp):latest.barriers??[];const dirty=!confirmed||latest.stamp!==before||remaining.length>0;write(u,{...latest,token:s.token,dirty,barriers:remaining});if(confirmed&&dirty||s.status==='deferred')schedule();if(confirmed&&dirty){notify('pending');return}}
     }
     notify(s.status);
-   }catch(e){if(current())notify(e.message==='AUTH_CHANGED'?'auth_changed':'local_error')}
+   }catch(e){if(current())notify(e.message==='AUTH_CHANGED'?'auth_changed':['LEGACY_BASE_CONFLICT','RESULT_CONFLICT','LOCAL_STALE'].includes(e.message)?'conflict':'local_error')}
   })();
   busy=job;try{await job}finally{if(busy===job)busy=null}
  }
@@ -87,5 +88,5 @@ export function makePuzzleSync({game,anchor,slots,onChange=()=>{},canApply=()=>t
  function bind(next){next=next||null;if(next===uid)return;uid=next;for(const p of Object.values(profiles))p.bind(uid);label();if(uid)sync()}
  function sync(force=false){if(!uid)return;for(const p of Object.values(profiles))void p.sync({force})}
  function set(slot,owner,value,{critical=value===null}={}){if(!owner)return false;try{const p=profiles[slot],saved=p.set(owner,value);if(saved&&critical&&uid===owner){void (async()=>{await p.sync({force:true,critical:true});if(uid===owner&&p.isDirty(owner))await p.sync({force:true,critical:true})})()}return saved}catch{status.textContent='クラウド同期：端末保存に失敗';return false}}
- label();return {bind,sync,set,get:(slot,owner=uid)=>profiles[slot].get(owner),get uid(){return uid}};
+ label();return {bind,sync,set,get:(slot,owner=uid)=>profiles[slot].get(owner),syncSlot:(slot,critical=false)=>profiles[slot].sync({force:true,critical}),confirmed:(slot,owner=uid)=>owner===uid&&!profiles[slot].isDirty(owner)&&['synced','unchanged'].includes(states[slot]),ready:slot=>['synced','unchanged','pending','deferred'].includes(states[slot]),get uid(){return uid}};
 }
