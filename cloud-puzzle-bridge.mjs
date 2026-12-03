@@ -18,7 +18,7 @@ export function createProfileSlot({game,slot,storage,load,normalize,defaults,leg
   if(owner===uid){notify('pending');schedule()}return true;
  }
  function schedule(){if(!uid||timer!==null)return;timer=setTimeout(()=>{timer=null;void sync({force:true})},31000)}
- async function sync({force=false,importLegacy=false,acceptRemote=false}={}){
+ async function sync({force=false,importLegacy=false,acceptRemote=false,critical=false}={}){
   if(!uid)return;if(busy)return busy;
   if(!force&&clock()-lastCheck<30000)return;
   clear();const u=uid,e=epoch;lastCheck=clock();const current=()=>uid===u&&epoch===e;
@@ -60,7 +60,7 @@ export function createProfileSlot({game,slot,storage,load,normalize,defaults,leg
      const before=local.stamp;
      s=await client.stage(slot,{expectedToken:s.token,payload:JSON.stringify(local.value),status:local.value===null?'tombstone':'active'});if(!current())return;
      let latest=read(u);if(latest?.stamp===before)write(u,{...latest,token:s.token});
-     s=await client.flush(slot);if(!current())return;
+     s=await client.flush(slot,{critical});if(!current())return;
      latest=read(u);
      if(latest?.stamp===before){write(u,{...latest,token:s.token,dirty:!['synced','unchanged'].includes(s.status)});}
      else if(latest?.dirty&&['synced','unchanged'].includes(s.status)){write(u,{...latest,token:s.token});schedule()}
@@ -71,7 +71,7 @@ export function createProfileSlot({game,slot,storage,load,normalize,defaults,leg
   })();
   busy=job;try{await job}finally{if(busy===job)busy=null}
  }
- return {bind,get,set,sync,get uid(){return uid}};
+ return {bind,get,set,sync,isDirty:owner=>!!read(owner)?.dirty,get uid(){return uid}};
 }
 
 
@@ -89,6 +89,6 @@ export function makePuzzleSync({game,anchor,slots,onChange=()=>{},canApply=()=>t
  for(const [slot,opt] of Object.entries(slots))profiles[slot]=createProfileSlot({game,slot,storage,load,...opt,onState:s=>{if(s.uid!==uid)return;states[slot]=s.status;label();if(canApply())onChange(slot,s.value,s.status)}});
  function bind(next){next=next||null;if(next===uid)return;uid=next;for(const p of Object.values(profiles))p.bind(uid);label();if(uid)sync()}
  function sync(force=false){if(!uid)return;for(const p of Object.values(profiles))void p.sync({force})}
- function set(slot,owner,value){if(!owner)return false;try{return profiles[slot].set(owner,value)}catch{status.textContent='クラウド同期：端末保存に失敗';return false}}
+ function set(slot,owner,value,{critical=value===null}={}){if(!owner)return false;try{const p=profiles[slot],saved=p.set(owner,value);if(saved&&critical&&uid===owner){void (async()=>{await p.sync({force:true,critical:true});if(uid===owner&&p.isDirty(owner))await p.sync({force:true,critical:true})})()}return saved}catch{status.textContent='クラウド同期：端末保存に失敗';return false}}
  label();return {bind,sync,set,get:(slot,owner=uid)=>profiles[slot].get(owner),get uid(){return uid}};
 }
