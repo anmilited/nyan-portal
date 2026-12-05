@@ -181,3 +181,25 @@ if (sync) {
 
 ## 10. 新規開発室への標準指示
 「HYPER NEET GAMES共通規格 https://github.com/anmilited/nyan-portal/blob/main/GAME_INTEGRATION.md の最新版と参照先をGitHubから読み込み、今回のMASTER_SPEC.mdと整合させて開発してください。共通ID、ランキング、観戦、クラウドセーブ、無料枠対策を初期設計に組み込み、総合管理室への登録依頼とテスト結果を報告してください。GitHub連携・自己復旧規則（8.1）を守り、コミットSHAと反映結果を確認してください。未承認の本番ルール変更・他作品改変は行わないでください。」
+
+## 11. 共通ポータル戻るボタン（NYAN PORTAL RETURN v1）
+- 全作品（新作を含む）のタイトル／扉画面またはタイトルを兼ねる共通ヘッダーに、下記共通デザインの「ポータルへ戻る」リンクを設置する。ゲスト・登録済みの双方から利用可能。
+- 遷移先は https://anmilited.github.io/nyan-portal/ 固定、同一タブ（target="_self"）。ブラウザ履歴や認証状態、外部SDKに依存しない。既存の登録・ログインリンクや観戦専用ナビゲーションは必要に応じて維持する。
+- タイトル画面に限定できる作品はプレイ中に表示しない。タイトルとプレイが共通のヘッダーの場合は既存の戻る導線を置き換え、操作やセーブ・同期・退出処理を変更しない。スマホで折り返しを許容し、盤面や操作ボタンを遮らない。
+- 肉球SVG・配色・文言・44px以上のタップ領域・フォーカス表示を共通化する。追加画像、外部スタイルシートや通信を必要としない。各作品の index.html に以下を組み込む。
+
+```html
+<style id="nyan-portal-return-style">/* NYAN PORTAL RETURN v1 */
+a.nyan-portal-return{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;max-width:100%;padding:8px 12px;margin:0;border:1px solid #d8ae94;border-radius:999px;background:#fff5e7;color:#8b5140;text-decoration:none;font:700 13px/1.35 system-ui,sans-serif;letter-spacing:0;white-space:nowrap;box-shadow:0 2px 0 #e3c5b2;vertical-align:middle;flex:0 0 auto;cursor:pointer;touch-action:manipulation}
+a.nyan-portal-return svg{display:block;width:20px;height:20px;flex:0 0 20px;pointer-events:none}
+a.nyan-portal-return span{color:inherit;font:inherit;letter-spacing:inherit}
+a.nyan-portal-return:visited{color:#8b5140}
+a.nyan-portal-return:hover{background:#ffe8d8;color:#8b5140}
+a.nyan-portal-return:active{box-shadow:none;transform:translateY(2px)}
+a.nyan-portal-return:focus-visible{outline:3px solid #a96950;outline-offset:3px}
+.nyan-portal-return-row{display:flex;justify-content:center;margin:10px 0}
+</style>
+<div class="nyan-portal-return-row"><a class="nyan-portal-return" href="https://anmilited.github.io/nyan-portal/" target="_self" aria-label="にゃんげーむ！ポータルへ戻る"><svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true" focusable="false"><g fill="currentColor"><ellipse cx="6" cy="12" rx="3.4" ry="4.5" transform="rotate(-26 6 12)"/><ellipse cx="12" cy="7" rx="3.4" ry="4.5" transform="rotate(-8 12 7)"/><ellipse cx="20" cy="7" rx="3.4" ry="4.5" transform="rotate(8 20 7)"/><ellipse cx="26" cy="12" rx="3.4" ry="4.5" transform="rotate(26 26 12)"/><path d="M16 12c-4 0-5 4-9 8-5 6 1 11 6 8 2-1 4-1 6 0 5 3 11-2 6-8-4-4-5-8-9-8z"/></g></svg><span>ポータルへ戻る</span></a></div>
+```
+
+ヘッダーに配置する場合は行ラッパーを省略可。既存のタイトル構造を維持し、上書きCSSとの競合とスマホ表示を確認する。Firebaseルール変更は不要。
