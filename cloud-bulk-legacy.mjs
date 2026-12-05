@@ -200,10 +200,10 @@ function cubeSlots(prefix){
  const positions=x=>Array.isArray(x)&&x.length<=5000&&x.every(p=>p===null||Array.isArray(p)&&p.length===3&&p.every(v=>int(v,-100,100)));
  const validateRun=(v,uid,stage,level)=>{
   if(!v||!result(v.resultId)||v.uid!=null&&v.uid!==uid)throw Error('CUBE_OWNER_OR_ID');
-  if(stage===6&&v.failed===true){if(!seed(v.seed)||!seed(v.nextSeed)||v.generator!==1)throw Error('CUBE_FAILED_MARKER');return}
+  if(stage===6&&v.failed===true){if(!seed(v.seed)||!seed(v.nextSeed)||![1,2].includes(v.generator===undefined?1:v.generator)||![1,2].includes(v.nextGenerator===undefined?1:v.nextGenerator)||(v.generator===2&&v.nextGenerator===undefined))throw Error('CUBE_FAILED_MARKER');return}
   if(!int(v.stage,stage===0?0:stage,stage===0?4:stage)||!positions(v.pos)||!Array.isArray(v.screws)||!int(v.moves,0,Number.MAX_SAFE_INTEGER)||!Number.isFinite(v.ms)||v.ms<0||typeof v.done!=='boolean')throw Error('CUBE_RUN');
-  if(stage===5&&(!seed(v.seed)||v.level!==level||!Array.isArray(v.history)||v.history.length>20))throw Error('CUBE_PRACTICE');
-  if(stage===6&&(!seed(v.seed)||v.generator!==1||!int(v.floor,0,5)||v.failed!==false))throw Error('CUBE_MAOU');
+  if(stage===5&&(![1,2].includes(v.generator===undefined?1:v.generator)||!seed(v.seed)||v.level!==level||!Array.isArray(v.history)||v.history.length>20))throw Error('CUBE_PRACTICE');
+  if(stage===6&&(!seed(v.seed)||![1,2].includes(v.generator===undefined?1:v.generator)||!int(v.floor,0,5)||v.failed!==false))throw Error('CUBE_MAOU');
  };
  const run=(suffix,stage,level)=>({keys:[k(suffix)],validate:(d,u)=>{if(has(d,suffix))validateRun(parse(d,suffix),u,stage,level)},terminal:d=>stage===6&&has(d,suffix)&&parse(d,suffix).failed===true,critical:d=>has(d,suffix)&&parse(d,suffix).done===true});
  return {
