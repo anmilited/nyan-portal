@@ -198,6 +198,38 @@ export const catalog = {
         "max": 225,
         "unit": "手",
         "group": "真夜中の街"
+      },
+      "demon_score": {
+        "label": "魔王モード 最高得点",
+        "type": "max",
+        "min": 1000,
+        "max": 6400,
+        "unit": "点",
+        "group": "魔王モード"
+      },
+      "demon_time": {
+        "label": "魔王モード 最速討伐",
+        "type": "min",
+        "min": 1,
+        "max": 86400,
+        "unit": "秒",
+        "group": "魔王モード"
+      },
+      "demon_moves": {
+        "label": "魔王モード 最少手数",
+        "type": "min",
+        "min": 90,
+        "max": 225,
+        "unit": "手",
+        "group": "魔王モード"
+      },
+      "demon_clears": {
+        "label": "魔王モード 討伐回数",
+        "type": "sum",
+        "min": 1,
+        "max": 1,
+        "unit": "回",
+        "group": "魔王モード"
       }
     }
   },
