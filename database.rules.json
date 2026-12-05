@@ -9,7 +9,7 @@
       }
     },
     "players": {
-      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".read": "(auth != null && root.child('admins').child(auth.uid).val() === true) || (query.orderByChild === 'nickname' && query.equalTo != null && query.limitToFirst === 2)",
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
         ".write": "auth != null && auth.uid === $uid && newData.exists() && auth.token.email === 'p' + newData.child('id').val() + '@players.nyan-portal.invalid'",
@@ -26,7 +26,10 @@
         "$other": {
           ".validate": false
         }
-      }
+      },
+      ".indexOn": [
+        "nickname"
+      ]
     },
     "rankingEvents": {
       "$game": {

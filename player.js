@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 const show=(id,on)=>{$(id).hidden=!on;};
 const message=(id,text)=>{$(id).textContent=text;};
 const playerEmail=id=>'p'+id+'@players.nyan-portal.invalid';
-// 4桁IDが唯一の秘密である身内用の簡易ログイン。公開サービス向けの強度ではない。
+// 身内用の簡易ログイン。ニックネーム完全一致でIDを照会できるため、本人確認ではない。
 const playerPassword=id=>'NyanPortal!'+id;
 const idFromUser=u=>/^p([0-9]{4})@players\.nyan-portal\.invalid$/.exec(u?.email||'')?.[1];
 const randomId=()=>String(crypto.getRandomValues(new Uint16Array(1))[0]%10000).padStart(4,'0');
@@ -21,10 +21,11 @@ const errText=e=>({
  'PERMISSION_DENIED':'データへのアクセスが許可されていません。管理者に連絡してください。',
  'permission-denied':'データへのアクセスが許可されていません。管理者に連絡してください。'
 }[e?.code]||'処理できませんでした。通信や設定を確認して、もう一度試してください。');
-function setBusy(on){busy=on;for(const id of ['np-register','np-recover','np-rename','np-logout'])$(id).disabled=on;}
+function setBusy(on){busy=on;for(const id of ['np-register','np-recover','np-rename','np-logout','np-lookup','np-lookup-name'])$(id).disabled=on;}
 function validName(v){return v.trim().length>0&&v.trim().length<=20;}
 async function refreshPlayer(){
  const user=auth.currentUser,id=idFromUser(user);
+ if(id){$('np-lookup-result').textContent='';$('np-lookup-name').value='';$('np-id-lookup').open=false;}
  show('np-guest',!id);show('np-profile',false);show('np-incomplete',false);
  if(!id){message('np-header','ゲスト');window.dispatchEvent(new Event('nyan-profile-changed'));return;}
  const snap=await api.get(api.ref(db,'players/'+user.uid));
@@ -41,6 +42,26 @@ async function playerAction(fn){if(busy||!auth)return;setBusy(true);message('np-
 function throttle(){const now=Date.now();if(now-lastAttempt<2500){message('np-status','少し間隔をあけて試してください。');return false;}lastAttempt=now;return true;}
 $('np-register-form').addEventListener('submit',e=>{e.preventDefault();const nick=$('np-name').value.trim();if(!validName(nick)||!throttle())return;playerAction(async()=>{if(idFromUser(auth.currentUser)){await refreshPlayer();return;}for(let i=0;i<8;i++){const id=randomId();try{await api.createUserWithEmailAndPassword(auth,playerEmail(id),playerPassword(id));await finishProfile(nick);return;}catch(e){if(e.code!=='auth/email-already-in-use')throw e;}}throw Error('No available ID');});});
 $('np-recover-form').addEventListener('submit',e=>{e.preventDefault();const id=$('np-code').value.trim();if(!/^\d{4}$/.test(id)||!throttle())return;playerAction(async()=>{await api.signInWithEmailAndPassword(auth,playerEmail(id),playerPassword(id));await refreshPlayer();});});
+async function lookupPlayerId(api,db,nick){
+ const snap=await api.get(api.query(api.ref(db,'players'),api.orderByChild('nickname'),api.equalTo(nick),api.limitToFirst(2)));
+ const rows=Object.values(snap.val()||{});
+ if(rows.length===0)return {status:'missing'};
+ if(rows.length!==1)return {status:'duplicate'};
+ const p=rows[0];
+ if(p?.nickname!==nick||typeof p.id!=='string'||!/^\d{4}$/.test(p.id))return {status:'invalid'};
+ return {status:'found',id:p.id};
+}
+$('np-lookup-name').addEventListener('input',()=>{$('np-lookup-result').textContent='';});
+$('np-lookup-form').addEventListener('submit',e=>{
+ e.preventDefault();if(busy||!auth||idFromUser(auth.currentUser))return;
+ const nick=$('np-lookup-name').value.trim();message('np-lookup-result','');if(!validName(nick)||!throttle())return;
+ playerAction(async()=>{
+  const result=await lookupPlayerId(api,db,nick);
+  if(idFromUser(auth.currentUser)||$('np-lookup-name').value.trim()!==nick)return;
+  if(result.status==='found'){$('np-code').value=result.id;message('np-lookup-result','あなたのID：'+result.id+'（引き継ぎ欄に入力しました。「引き継ぐ」を押してね。）');}
+  else message('np-lookup-result',result.status==='missing'?'その名前のプレイヤーは見つかりません。登録した名前を確認してね。':result.status==='duplicate'?'同じ名前のプレイヤーが複数います。ギルマスに確認してね。':'IDを確認できません。ギルマスに連絡してね。');
+ });
+});
 $('np-pending-form').addEventListener('submit',e=>{e.preventDefault();const nick=$('np-pending-name').value.trim();if(validName(nick))playerAction(()=>finishProfile(nick));});
 $('np-rename-form').addEventListener('submit',e=>{e.preventDefault();const nick=$('np-newname').value.trim();if(validName(nick))playerAction(()=>finishProfile(nick));});
 $('np-logout').addEventListener('click',()=>{if(confirm('ログアウトします。4桁IDを控えましたか？'))playerAction(async()=>{await api.signOut(auth);await refreshPlayer();});});
