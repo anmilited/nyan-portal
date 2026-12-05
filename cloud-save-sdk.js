@@ -1,6 +1,7 @@
 // Browser adapter. No realtime save listeners; REST requests require current portal auth.
 import {getPortalSession,getPortalPlayer} from './portal-sdk.js';
 import {CLOUD_SLOTS,createCloudSaveCore} from './cloud-save-core.mjs';
+import {historyKey,historyErrorKey,mergeHistory} from './cloud-rescue-history.mjs';
 // Local diagnostic counters only. Not a Firebase bill or a global quota monitor.
 const usageMonth=()=>new Date().toISOString().slice(0,7);
 const usageKey=(uid,game)=>'nyan-cloud-usage-v1:'+uid+':'+game;
@@ -69,6 +70,12 @@ export async function openCloudSave({game}){
   body:slot=>request(slot,'body'),
   write:(slot,record)=>{const {payload,...meta}=record;return request(slot,null,'PUT',{meta,body:{...meta,payload}})}
  };
- const core=createCloudSaveCore({uid,game,slots:CLOUD_SLOTS[game],journal,transport,lock:(key,fn)=>navigator.locks.request('nyan-cloud-save-v1:'+key,fn),assertOwner,uuid:()=>crypto.randomUUID()});
+ async function onConfirmed(slot,records,at){
+  const key=historyKey(uid,game,slot),errorKey=historyErrorKey(uid,game,slot);
+  try{assertOwner();const old=await journal.get(key);assertOwner();const next=mergeHistory(old,{game,slot,records,at});if(next!==old){await journal.put(key,next);assertOwner()}
+   try{if(localStorage.getItem(errorKey)!==null)localStorage.removeItem(errorKey)}catch{}
+  }catch(e){if(!closed&&auth.currentUser===user){try{localStorage.setItem(errorKey,'HISTORY_WRITE_FAILED')}catch{}}}
+ }
+ const core=createCloudSaveCore({uid,game,slots:CLOUD_SLOTS[game],journal,transport,lock:(key,fn)=>navigator.locks.request('nyan-cloud-save-v1:'+key,fn),assertOwner,uuid:()=>crypto.randomUUID(),onConfirmed});
  return Object.freeze({...core,uid,game,close:stop});
 }
