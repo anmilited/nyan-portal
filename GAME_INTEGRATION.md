@@ -207,3 +207,9 @@ a.nyan-portal-return:focus-visible{outline:3px solid #a96950;outline-offset:3px}
 ```
 
 ヘッダーに配置する場合は行ラッパーを省略可。既存のタイトル構造を維持し、上書きCSSとの競合とスマホ表示を確認する。Firebaseルール変更は不要。
+
+## 12. NYAN CLOUD RESCUE Phase 1
+- [にゃんデータ救急室](https://anmilited.github.io/nyan-portal/cloud-rescue.html) は現在の認証UIDの許可済み29スロットのみを読み取り診断。ローカルエンベロープとIndexedDBジャーナルを読み取り、保存状態・サイズ・確定/未確定revision・最終通信試行を表示。保存日時自体は現行スキーマにないため推測しない。
+- 遠隔は明示操作で選択した1スロットのmetaだけをGET。本体の取得、書き込み、hydrate、flush、復元、削除、定期通信を行わない。診断はメタ情報と形式の照合で、ゲーム固有の整合性保証ではない。ゲームを閉じて利用し、UID変更時は診断を破棄。
+- 共有用レポートにはUID、4桁ID、ニックネーム、operationId、token、payload、保存本体、任意のエラー原文を含めない。固定状態コードだけを出力する。重大障害では端末データを削除・リセットせず既存バックアップを確保し、総合管理室で調査する。
+- Phase 2（世代別端末バックアップ）とPhase 3（競合復旧）は別途段階開発。ゲーム固有の検証、終了状態・報酬重複防止を先に設計する。Firebase無料枠・既存データを維持。
