@@ -41,7 +41,7 @@ test('confirmed saves only, lost ack, no extra transport requests and failed his
  f.mode('after');f.advance();x=await a.flush('normal',{critical:true});assert.equal(x.status,'synced');assert.equal(f.hist.get(key).entries[0].revision,2);
  f.mode('');f.fail(true);x=await a.stage('normal',{expectedToken:x.token,payload:'null',status:'tombstone'});x=await a.flush('normal',{critical:true});assert.equal(x.status,'synced');assert.equal(x.record.status,'tombstone');assert.equal(f.hist.get(key).entries[0].revision,2);
  f.fail(false);x=await a.hydrate('normal');assert.equal(x.status,'synced');assert.equal(f.hist.get(key).entries[0].status,'tombstone');assert.equal(f.hist.get(key).entries.length,3);
- f.logout();await assert.rejects(a.hydrate('normal'),/AUTH_CHANGED/);
+ f.logout();await assert.rejects(async()=>a.hydrate('normal'),/AUTH_CHANGED/);
 });
 test('remote adoption captures old and new confirmed base but not pending conflict',async()=>{
  const f=fixture(),a=f.device(),key=historyKey('uid-a','cross','normal');let x=await a.hydrate('normal');
