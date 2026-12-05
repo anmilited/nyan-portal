@@ -53,5 +53,21 @@ try{
  await no(remove(ref(a,path)),'delete denied');
  await yes(set(ref(a,path),record(2,'test-op-002','tombstone','null')),'terminal revision allowed');
  const final=await get(ref(a,path+'/meta'));assert.equal(final.val().status,'tombstone');checks++;
+ // Hunt demon ranking: the existing event ownership, immutability and integer rules must still apply.
+ const rank=(metric,id='test-rank-001',uid='uid-a')=>ref(a,'rankingEvents/hunt/'+metric+'/'+uid+'/'+id);
+ const score=(value,nickname='A')=>({value,nickname,at:Date.now()});
+ for(const [metric,min,max] of [['demon_score',1000,6400],['demon_time',1,86400],['demon_moves',90,225],['demon_clears',1,1]]){
+  await yes(set(rank(metric),score(min)),metric+' min');
+  await yes(set(rank(metric,'test-rank-002'),score(max)),metric+' max');
+  await no(set(rank(metric,'test-rank-003'),score(min-1)),metric+' below min');
+  await no(set(rank(metric,'test-rank-004'),score(max+1)),metric+' above max');
+  await no(set(rank(metric),score(max)),metric+' overwrite denied');
+ }
+ await no(set(rank('demon_score','test-rank-005'),score(1000.5)),'fraction denied');
+ await no(set(rank('demon_score','test-rank-006','uid-b'),score(1000)),'other owner denied');
+ await no(set(rank('demon_score','test-rank-007'),score(1000,'B')),'wrong nickname denied');
+ await no(set(rank('demon_unknown'),score(1)),'unknown metric denied');
+ await yes(set(rank('clears'),score(1)),'normal clears preserved');
+ await yes(set(rank('town_moves'),score(225)),'normal moves preserved');
  console.log('PASS total',checks);
 }finally{await env.cleanup()}
