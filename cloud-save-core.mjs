@@ -1,6 +1,6 @@
 // NYAN CLOUD SYNC Phase 2: isolated durable journal / revision CAS core.
 export const CLOUD_SLOTS=Object.freeze(Object.fromEntries(Object.entries({"jara":{"settings":16384},"pazu":{"settings":16384,"records":131072,"run":262144},"cross":{"settings":16384,"records":524288,"normal":262144,"color":262144,"demon":262144},"hunt":{"settings":16384,"records":262144,"run":262144},"cube":{"settings":16384,"records":131072,"tutorial":262144,"maou":1048576,"practice-1":262144,"practice-2":262144,"practice-3":262144,"practice-4":262144,"practice-5":262144,"practice-6":262144,"practice-7":262144,"practice-8":262144,"practice-9":262144,"practice-10":262144},"dungeon":{"settings":16384,"records":524288,"adventure":4000000}}).map(([k,v])=>[k,Object.freeze(v)])));
-export function createCloudSaveCore({uid,game,slots,journal,transport,lock,assertOwner,uuid,clock=Date.now}){
+export function createCloudSaveCore({uid,game,slots,journal,transport,lock,assertOwner,uuid,clock=Date.now,onConfirmed=null}){
  const allowed=Object.freeze({...slots});
  const fail=code=>{throw Error(code)};
  const check=slot=>{if(!Object.hasOwn(allowed,slot))fail('INVALID_SLOT');assertOwner()};
@@ -14,16 +14,18 @@ export function createCloudSaveCore({uid,game,slots,journal,transport,lock,asser
  const state=(r,status,remote=null)=>({status,token:token(r),record:r.pending??r.base,remote,revision:r.base?.revision??0,pending:!!r.pending});
  const read=async slot=>{const r=await journal.get(key(slot));assertOwner();return r??blank()};
  const save=async(slot,r)=>{assertOwner();await journal.put(key(slot),r);assertOwner()};
+ // Best-effort local history is independent of the authoritative journal and transport.
+ const remember=async(slot,previous,current)=>{if(onConfirmed&&current){try{await onConfirmed(slot,[previous,current],clock())}catch{}assertOwner()}};
  const exclusive=(slot,fn)=>{check(slot);return lock(key(slot),async()=>{check(slot);return fn()})};
  async function remoteMeta(slot){const m=await transport.meta(slot);assertOwner();if(!validMeta(m))fail('INVALID_REMOTE_META');return m}
  async function refresh(slot,r,m){
-  if(r.pending&&same(m,r.pending)){r={...r,loaded:true,base:r.pending,pending:null};await save(slot,r);return state(r,'synced')}
+  if(r.pending&&same(m,r.pending)){const previous=r.base;r={...r,loaded:true,base:r.pending,pending:null};await save(slot,r);await remember(slot,previous,r.base);return state(r,'synced')}
   if(r.pending)return state(r,same(m,r.base)?'pending':'conflict',m);
-  if(r.loaded&&same(m,r.base))return state(r,'synced');
+  if(r.loaded&&same(m,r.base)){await remember(slot,null,r.base);return state(r,'synced')}
   if(!m&&r.base)return state(r,'conflict',m);
   let body=null;
   if(m){body=await transport.body(slot);assertOwner();if(!same(m,body))return state(r,'changed_retry',m);validPayload(slot,body.payload,body.status)}
-  r={...r,loaded:true,base:body};await save(slot,r);return state(r,'synced');
+  const previous=r.base;r={...r,loaded:true,base:body};await save(slot,r);await remember(slot,previous,r.base);return state(r,'synced');
  }
  return {
   hydrate:slot=>exclusive(slot,async()=>{const r=await read(slot);let m;try{m=await remoteMeta(slot)}catch(e){assertOwner();return state(r,r.loaded?'offline':'unavailable')}return refresh(slot,r,m)}),
@@ -38,8 +40,8 @@ export function createCloudSaveCore({uid,game,slots,journal,transport,lock,asser
   const pending={revision:(r.base?.revision??0)+1,schemaVersion:1,operationId:uuid(),status,payload};if(!validMeta(pending))fail('INVALID_OPERATION');const next={...r,pending,attempted:null};await save(slot,next);return state(next,'pending')}),
   flush:(slot,{critical=false}={})=>exclusive(slot,async()=>{let r=await read(slot);if(!r.pending)return state(r,r.loaded?'unchanged':'unavailable');if(!critical&&r.lastAttempt&&clock()-r.lastAttempt<30000)return state(r,'deferred');let m;try{m=await remoteMeta(slot)}catch(e){assertOwner();return state(r,'offline')}if(same(m,r.pending))return refresh(slot,r,m);if(!same(m,r.base))return state(r,'conflict',m);r={...r,lastAttempt:clock(),attempted:r.pending.operationId};await save(slot,r);
    try{await transport.write(slot,r.pending);assertOwner()}catch(e){assertOwner();try{m=await remoteMeta(slot);if(same(m,r.pending))return refresh(slot,r,m);if(!same(m,r.base))return state(r,'conflict',m)}catch{assertOwner()}return state(r,'pending')}
-   const next={...r,base:r.pending,pending:null};await save(slot,next);return state(next,'synced');
+   const next={...r,base:r.pending,pending:null};await save(slot,next);await remember(slot,r.base,next.base);return state(next,'synced');
   }),
-  acceptRemote:(slot,expectedToken)=>exclusive(slot,async()=>{const r=await read(slot);if(token(r)!==expectedToken)fail('LOCAL_STALE');const m=await remoteMeta(slot);if(!m&&r.base)fail('REMOTE_MISSING');if(r.pending&&same(m,r.pending))return refresh(slot,r,m);if(r.pending||r.base)await journal.put(key(slot)+':archive:'+uuid(),r);assertOwner();const body=m?await transport.body(slot):null;assertOwner();if(m&&!same(m,body))return state(r,'changed_retry',m);if(body)validPayload(slot,body.payload,body.status);const next={...r,loaded:true,base:body,pending:null};await save(slot,next);return state(next,'synced')})
+  acceptRemote:(slot,expectedToken)=>exclusive(slot,async()=>{const r=await read(slot);if(token(r)!==expectedToken)fail('LOCAL_STALE');const m=await remoteMeta(slot);if(!m&&r.base)fail('REMOTE_MISSING');if(r.pending&&same(m,r.pending))return refresh(slot,r,m);if(r.pending||r.base)await journal.put(key(slot)+':archive:'+uuid(),r);assertOwner();const body=m?await transport.body(slot):null;assertOwner();if(m&&!same(m,body))return state(r,'changed_retry',m);if(body)validPayload(slot,body.payload,body.status);const next={...r,loaded:true,base:body,pending:null};await save(slot,next);await remember(slot,r.base,next.base);return state(next,'synced')})
  }
 }
