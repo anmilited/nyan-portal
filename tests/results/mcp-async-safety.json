@@ -1,0 +1,273 @@
+{
+  "node": "v22.22.0",
+  "synthetic": true,
+  "results": [
+    {
+      "id": "ANN-03",
+      "name": "auth change at journal-read",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "lock change at journal-read",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "data change at journal-read",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "auth change at meta:1:before",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "lock change at meta:1:before",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "data change at meta:1:before",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "auth change at meta:1:after",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "lock change at meta:1:after",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "data change at meta:1:after",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "auth change at cas:1:before",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "lock change at cas:1:before",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "data change at cas:1:before",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "auth change at cas:1:after",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "lock change at cas:1:after",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "data change at cas:1:after",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "auth change at write:before",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "lock change at write:before",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "data change at write:before",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "auth change at write:after",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "lock change at write:after",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "data change at write:after",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "auth change at meta:2:before",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "lock change at meta:2:before",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "data change at meta:2:before",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "auth change at meta:2:after",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "lock change at meta:2:after",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "data change at meta:2:after",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "auth change at body:before",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "lock change at body:before",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "data change at body:before",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "auth change at body:after",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "lock change at body:after",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "data change at body:after",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "auth change at cas:2:before",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "lock change at cas:2:before",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "data change at cas:2:before",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "auth change at cas:2:after",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "lock change at cas:2:after",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "data change at cas:2:after",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "lost acknowledgement confirms exact operation body without resend",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "offline after successful PUT stays pending until confirmed after restart",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "pre-write network loss retains operation and offline is not empty",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "remote conflict before write never resends or regresses",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "remote conflict after write never resends or regresses",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "same metadata with a different body cannot clear pending",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "atomic journal CAS preserves third-party pending at cas:1:before",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "atomic journal CAS preserves third-party pending at cas:2:before",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "hydrate refuses invalid candidate before journal adoption",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "acceptRemote refuses invalid candidate before journal adoption",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "candidate validation cannot outlive auth ownership fence",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "candidate validation cannot outlive lock ownership fence",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "candidate validation cannot outlive data ownership fence",
+      "status": "PASS"
+    },
+    {
+      "id": "ANN-03",
+      "name": "async guards and missing atomic journal do not advertise protected SDK support",
+      "status": "PASS"
+    }
+  ],
+  "passed": 53,
+  "failed": 0
+}
