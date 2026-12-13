@@ -30,7 +30,13 @@ function openJournal(){
     const store=tx.objectStore('journal'),r=mode==='readonly'?store.get(key):store.put(value,key);
     tx.oncomplete=()=>res(r.result);tx.onabort=tx.onerror=()=>rej(Error('JOURNAL_WRITE_FAILED'));
    });
-   resolve({get:k=>run('readonly',k),put:(k,v)=>run('readwrite',k,v),close:()=>db.close()});
+   const compareAndSwap=(key,expected,value,guard)=>new Promise((res,rej)=>{
+    let tx;try{guard();tx=db.transaction('journal','readwrite');const store=tx.objectStore('journal'),request=store.get(key);
+     request.onsuccess=()=>{try{guard();if(JSON.stringify(request.result??null)!==JSON.stringify(expected??null))throw Object.assign(Error('JOURNAL_STALE'),{safety:true});store.put(value,key)}catch(e){tx.abort();rej(e)}};
+     tx.oncomplete=()=>res(true);tx.onabort=tx.onerror=()=>rej(Error('JOURNAL_WRITE_FAILED'));
+    }catch(e){rej(e)}
+   });
+   resolve({get:k=>run('readonly',k),put:(k,v)=>run('readwrite',k,v),compareAndSwap,close:()=>db.close()});
   };
  });
 }
@@ -48,9 +54,10 @@ export async function openCloudSave({game}){
  const assertOwner=()=>{if(closed||auth.currentUser!==user||auth.currentUser?.uid!==uid)throw Error('AUTH_CHANGED')};
  unsubscribe=api.onAuthStateChanged(auth,u=>{if(u!==user||u?.uid!==uid)stop()});
  try{assertOwner()}catch(e){stop();throw e}
- async function request(slot,part,method='GET',body){
-  assertOwner();
-  const token=await user.getIdToken();assertOwner();
+ async function request(slot,part,method='GET',body,guard=()=>{}){
+  const assertCurrent=()=>{try{assertOwner();const r=guard();if(r===false||r&&typeof r.then==='function')throw Error('GUARD_REJECTED')}catch(e){if(e&&typeof e==='object')e.safety=true;throw e}};
+  assertCurrent();
+  const token=await user.getIdToken();assertCurrent();
   const path=['cloudSaves','v1',uid,game,slot,...(part?[part]:[])].map(encodeURIComponent).join('/');
   const url=new URL(base.origin+'/'+path+'.json');
   url.searchParams.set('auth',token);
@@ -59,23 +66,23 @@ export async function openCloudSave({game}){
   const wire=body===undefined?undefined:JSON.stringify(body);let received=0,ok=false;
   try{
    const response=await fetch(url,{method,body:wire,headers:body===undefined?undefined:{'Content-Type':'application/json'},cache:'no-store',referrerPolicy:'no-referrer',credentials:'omit',signal:c.signal});
-   assertOwner();if(!response.ok)throw Error('CLOUD_HTTP_'+response.status);
+   assertCurrent();if(!response.ok)throw Error('CLOUD_HTTP_'+response.status);
    if(method==='PUT'){ok=true;return}
-   const raw=await response.text();received=bytes(raw);const value=JSON.parse(raw);assertOwner();ok=true;return value;
-  }catch(e){assertOwner();throw Error(/^CLOUD_HTTP_/.test(e.message)?e.message:'CLOUD_NETWORK')}
+   const raw=await response.text();received=bytes(raw);const value=JSON.parse(raw);assertCurrent();ok=true;return value;
+  }catch(e){if(e.safety)throw e;assertCurrent();throw Error(/^CLOUD_HTTP_/.test(e.message)?e.message:'CLOUD_NETWORK')}
   finally{clearTimeout(timer);controllers.delete(c);recordUsage(uid,game,method==='PUT'?'writes':part==='meta'?'metaReads':'bodyReads',wire===undefined?0:bytes(wire),received,ok)}
  }
  const transport={
-  meta:slot=>request(slot,'meta'),
-  body:slot=>request(slot,'body'),
-  write:(slot,record)=>{const {payload,...meta}=record;return request(slot,null,'PUT',{meta,body:{...meta,payload}})}
+  meta:(slot,context={})=>request(slot,'meta','GET',undefined,context.guard),
+  body:(slot,context={})=>request(slot,'body','GET',undefined,context.guard),
+  write:(slot,record,context={})=>{const {payload,...meta}=record;return request(slot,null,'PUT',{meta,body:{...meta,payload}},context.guard)}
  };
- async function onConfirmed(slot,records,at){
+ async function onConfirmed(slot,records,at,{guard=()=>{}}={}){
   const key=historyKey(uid,game,slot),errorKey=historyErrorKey(uid,game,slot);
-  try{assertOwner();const old=await journal.get(key);assertOwner();const next=mergeHistory(old,{game,slot,records,at});if(next!==old){await journal.put(key,next);assertOwner()}
+  try{assertOwner();guard();const old=await journal.get(key);assertOwner();guard();const next=mergeHistory(old,{game,slot,records,at});if(next!==old){guard();await journal.put(key,next);assertOwner();guard()}
    try{if(localStorage.getItem(errorKey)!==null)localStorage.removeItem(errorKey)}catch{}
-  }catch(e){if(!closed&&auth.currentUser===user){try{localStorage.setItem(errorKey,'HISTORY_WRITE_FAILED')}catch{}}}
+  }catch(e){if(e.safety)throw e;if(!closed&&auth.currentUser===user){try{localStorage.setItem(errorKey,'HISTORY_WRITE_FAILED')}catch{}}}
  }
- const core=createCloudSaveCore({uid,game,slots:CLOUD_SLOTS[game],journal,transport,lock:(key,fn)=>navigator.locks.request('nyan-cloud-save-v1:'+key,fn),assertOwner,uuid:()=>crypto.randomUUID(),onConfirmed});
+ const core=createCloudSaveCore({uid,game,slots:CLOUD_SLOTS[game],journal,transport,lock:(key,fn)=>{let active=false;const request=navigator.locks.request('nyan-cloud-save-v1:'+key,async lock=>{active=!!lock;try{return await fn(()=>{if(!active)throw Object.assign(Error('LOCK_LOST'),{safety:true})})}finally{active=false}});return request.catch(e=>{active=false;throw e})},assertOwner,uuid:()=>crypto.randomUUID(),onConfirmed});
  return Object.freeze({...core,uid,game,assertOwner,close:stop});
 }
