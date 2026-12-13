@@ -37,7 +37,7 @@ export function mountBulkMigration(root){
  backup.onclick=()=>{if(!player||running)return;try{const current=scanLegacy(localStorage,player.uid),legacy=Object.assign({},...current.map(r=>r.raw)),scoped=Object.fromEntries(current.map(r=>[r.scoped,localStorage.getItem(r.scoped)]).filter(([,v])=>v!==null)),b=new Blob([JSON.stringify({format:'nyan-bulk-migration-backup',version:1,uid:player.uid,legacy,scoped},null,2)],{type:'application/json'}),url=URL.createObjectURL(b),a=document.createElement('a');a.href=url;a.download='nyan-all-games-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch{status.textContent='バックアップの書き出しに失敗しました。'}};
  run.onclick=async()=>{
   if(running||!player||!pending.length)return;const uid=player.uid;
-  if(!confirm(player.nickname+' さんの旧データを一括移行します。現在の端末の保存が本人のもので、他のゲームタブを閉じていることを確認してください。クラウドの既存データは上書きしません。'))return;
+  if(!confirm((typeof player.nickname==='string'&&player.nickname.trim()?player.nickname:'名前を確認できません')+' さんの旧データを一括移行します。現在の端末の保存が本人のもので、他のゲームタブを閉じていることを確認してください。クラウドの既存データは上書きしません。'))return;
   running=true;run.disabled=backup.disabled=retry.disabled=true;publish('migrating');
   const leave=e=>{e.preventDefault();e.returnValue=''};window.addEventListener('beforeunload',leave);
   let message='',results=[];

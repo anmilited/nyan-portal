@@ -1,6 +1,6 @@
 import {firebaseConfig} from './portal-config.js';
 import {catalog} from './ranking-catalog.js';
-let promise;
+let promise,sessionSnapshot;
 export function getPortalSession(){
  if(!promise)promise=(async()=>{
   const base='https://www.gstatic.com/firebasejs/12.11.0/';
@@ -10,7 +10,7 @@ export function getPortalSession(){
   const app=existing||a.initializeApp(firebaseConfig,name);
   const auth=existing?b.getAuth(app):b.initializeAuth(app,{persistence:[b.indexedDBLocalPersistence,b.browserLocalPersistence,b.inMemoryPersistence]});
   const db=c.getDatabase(app);await auth.authStateReady();
-  return {auth,db,api:{...b,...c},firebaseConfig};
+  return sessionSnapshot={auth,db,api:{...b,...c},firebaseConfig};
  })().catch(e=>{promise=undefined;throw e;});
  return promise;
 }
@@ -21,6 +21,10 @@ export async function getPortalPlayer(){
  const snap=await api.get(api.ref(db,'players/'+user.uid));
  if(!snap.exists()||auth.currentUser?.uid!==user.uid)return null;
  return {uid:user.uid,nickname:snap.val().nickname};
+}
+// Synchronous final-write check after asynchronous generation/validation.
+export function assertPortalOwner(uid){
+ if(!sessionSnapshot||(sessionSnapshot.auth.currentUser?.uid??null)!==uid)throw Error('AUTH_CHANGED');
 }
 export function newResultId(){return crypto.randomUUID();}
 export async function submitResult({game,metric,value,resultId,playerUid}){
