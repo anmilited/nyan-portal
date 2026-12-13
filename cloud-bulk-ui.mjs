@@ -64,7 +64,7 @@ export function mountBulkMigration(root){
      const issues=results.filter(r=>r.game===g&&(r.status==='blocked'||r.status==='kept'&&!accept));
      if(!issues.length)continue;
      e.append(document.createTextNode('（'+issues.map(x=>x.slot+': '+x.reason).join(', ')+'） '));
-     const link=mk('a','個別に確認',e);link.href='https://anmilited.github.io/'+urls[g]+'/?cloud-sync-preview=1';link.target='_blank';link.rel='noopener';
+     const link=mk('a','個別に確認',e);link.href=g==='cube'?'https://anmilited.github.io/nyan-cube/maou-recovery.html':'https://anmilited.github.io/'+urls[g]+'/?cloud-sync-preview=1';link.target='_blank';link.rel='noopener';
      link.addEventListener('click',ev=>{if(!confirm('この作品の個別同期画面を開きます。新しいプレイを始める前に同期状態と旧データを確認してください。'))ev.preventDefault()});
     }
     message=pending.length?'一部の引き継ぎが保留です。要確認の作品だけ個別確認してください。元のデータは保持しています。':'一括引き継ぎ完了！ もう一方のサイトで操作する必要はありません。';

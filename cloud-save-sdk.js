@@ -77,5 +77,5 @@ export async function openCloudSave({game}){
   }catch(e){if(!closed&&auth.currentUser===user){try{localStorage.setItem(errorKey,'HISTORY_WRITE_FAILED')}catch{}}}
  }
  const core=createCloudSaveCore({uid,game,slots:CLOUD_SLOTS[game],journal,transport,lock:(key,fn)=>navigator.locks.request('nyan-cloud-save-v1:'+key,fn),assertOwner,uuid:()=>crypto.randomUUID(),onConfirmed});
- return Object.freeze({...core,uid,game,close:stop});
+ return Object.freeze({...core,uid,game,assertOwner,close:stop});
 }

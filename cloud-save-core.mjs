@@ -28,6 +28,12 @@ export function createCloudSaveCore({uid,game,slots,journal,transport,lock,asser
   const previous=r.base;r={...r,loaded:true,base:body};await save(slot,r);await remember(slot,previous,r.base);return state(r,'synced');
  }
  return {
+  // MCP 1.5: comparison must precede hydrate, which can mutate the journal.
+  // A pending payload is never represented as confirmed remote data here.
+  inspect:slot=>exclusive(slot,async()=>{const r=await read(slot);let m,body=null;
+   try{m=await remoteMeta(slot);if(m){body=await transport.body(slot);assertOwner();if(!same(m,body))return {...state(r,'changed_retry'),record:null,base:r.base,pendingRecord:r.pending};validPayload(slot,body.payload,body.status)}}catch(e){assertOwner();return {...state(r,'unavailable'),record:null,base:r.base,pendingRecord:r.pending}}
+   return {...state(r,r.pending?'pending':'checked'),record:body,base:r.base,pendingRecord:r.pending};
+  }),
   hydrate:slot=>exclusive(slot,async()=>{const r=await read(slot);let m;try{m=await remoteMeta(slot)}catch(e){assertOwner();return state(r,r.loaded?'offline':'unavailable')}return refresh(slot,r,m)}),
   stage:(slot,{expectedToken,payload,status='active'})=>exclusive(slot,async()=>{validPayload(slot,payload,status);let r=await read(slot);if(!r.loaded)fail('HYDRATE_REQUIRED');if(token(r)!==expectedToken)fail('LOCAL_STALE');const old=r.pending??r.base;if(old?.payload===payload&&old.status===status)return state(r,r.pending?'pending':'unchanged');// Resolve an attempted operation before replacing it; the server may have
   // committed a write whose acknowledgement was lost.

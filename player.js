@@ -30,7 +30,7 @@ async function refreshPlayer(){
  if(!id){message('np-header','ゲスト');window.dispatchEvent(new Event('nyan-profile-changed'));return;}
  const snap=await api.get(api.ref(db,'players/'+user.uid));
  if(!snap.exists()){show('np-incomplete',true);message('np-header','登録途中');message('np-pending-id',id);window.dispatchEvent(new Event('nyan-profile-changed'));return;}
- const p=snap.val();message('np-nickname',p.nickname);message('np-id',p.id);message('np-header',p.nickname+' さん');$('np-newname').value=p.nickname;show('np-profile',true);window.dispatchEvent(new Event('nyan-profile-changed'));
+ const p=snap.val();message('np-nickname',typeof p.nickname==='string'&&p.nickname.trim()?p.nickname:'名前を確認できません');message('np-id',p.id);message('np-header',typeof p.nickname==='string'&&p.nickname.trim()?p.nickname+' さん':'名前を確認できません');$('np-newname').value=typeof p.nickname==='string'?p.nickname:'';show('np-profile',true);window.dispatchEvent(new Event('nyan-profile-changed'));
 }
 async function finishProfile(nick){
  const u=auth.currentUser,id=idFromUser(u);if(!id)throw Error('No player session');
